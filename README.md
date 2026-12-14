@@ -1,6 +1,58 @@
-# ofcskn plugins
+<p align="center">
+  <img src="assets/banner.svg" alt="Terminal-style banner reading PLUGINS: prompts are projections, intent is the source" width="100%">
+</p>
 
-ofcskn's agent plugins, grouped by theme. Every plugin is a set of portable [Agent Skills](https://agentskills.io): plain folders with a `SKILL.md`. Each plugin ships manifests for four hosts, so the same skills install in all of them:
+<p align="center">
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-2bff5f?style=for-the-badge&labelColor=070907"></a>
+  <a href="https://github.com/ofcskn/plugins/actions/workflows/validate.yml"><img alt="Validate workflow status" src="https://img.shields.io/github/actions/workflow/status/ofcskn/plugins/validate.yml?branch=main&label=validate&style=for-the-badge&labelColor=070907"></a>
+  <a href="https://agentskills.io/specification"><img alt="Built on the Agent Skills specification" src="https://img.shields.io/badge/agent%20skills-spec-ff1744?style=for-the-badge&labelColor=070907"></a>
+  <a href="CONTRIBUTING.md"><img alt="Pull requests welcome" src="https://img.shields.io/badge/PRs-welcome-00e5ff?style=for-the-badge&labelColor=070907"></a>
+  <a href="https://github.com/ofcskn/plugins/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/ofcskn/plugins?style=for-the-badge&labelColor=070907&color=f2f2f2"></a>
+</p>
+
+<h3 align="center">Stop prompting the surface. Ship the intent.</h3>
+
+```text
+$ intent --why --who --done
+[ ok ] why    which decision, action or outcome must this support?
+[ ok ] who    who reads it, uses it, acts on it?
+[ ok ] done   how will we know it worked?
+> skills loaded. guessing disabled.
+```
+
+An open hub of portable [Agent Skills](https://agentskills.io) for **Claude Code**, **Codex**, **Antigravity (`agy`)** and **Chainabit**. Every skill starts from the goal behind a request, not from its wording. No runtime, no network access, no lock-in: plain Markdown and JSON that you can read in a minute.
+
+## Quick start (30 seconds)
+
+```shellscript
+claude plugin marketplace add ofcskn/plugins
+claude plugin install intent-kit@ofcskn-plugins
+```
+
+Then tell your agent what you are really after:
+
+> "Write the report for the board, and first work out what decision it has to support."
+
+On Codex, `agy` or Chainabit, use the [install steps](#install) for your host.
+
+## Who it is for
+
+- **Developers and teams using coding agents** who are tired of generic answers to vague prompts.
+- **Prompt, agent and eval engineers** who want briefs, rubrics, guardrails and handoffs as reusable skills.
+- **Plugin authors** who want one repository layout that loads in four hosts.
+- **Contributors**: the issues labelled [good first issue](https://github.com/ofcskn/plugins/labels/good%20first%20issue) are small and well scoped.
+
+## Requirements
+
+- One of: Claude Code, Codex, Antigravity (`agy`) or the Chainabit CLI.
+- `git`, to clone or to let your host fetch the marketplace.
+- Node.js 18 or later, only for the helper scripts in `scripts/` (`validate.mjs`, `install-skills.mjs`). The skills themselves need nothing.
+
+## Join the signal
+
+Found a gap? [Open an issue](https://github.com/ofcskn/plugins/issues/new/choose). Have a fix or a new skill? Send a pull request: start with [CONTRIBUTING.md](CONTRIBUTING.md). Not sure yet? Ask in [Discussions](https://github.com/ofcskn/plugins/discussions) or read [SUPPORT.md](SUPPORT.md).
+
+## Hosts
 
 | Host | How it loads the plugin |
 |------|-------------------------|
@@ -47,7 +99,7 @@ These plugins start from intent: the goal behind a request (what must be true af
 
 | Plugin | Skills | What it does |
 |--------|--------|--------------|
-| [`intent-kit`](plugins/intent/intent-kit) | 14 | Turns an intent into the artefact the work needs. |
+| [`intent-kit`](plugins/intent/intent-kit/README.md) | 14 | Turns an intent into the artefact the work needs. |
 
 **`intent-kit` skills.** Start with `intent-to-brief`; every other skill reads the brief it produces.
 

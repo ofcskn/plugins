@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-labelledby="t d">
+  <title id="t">ofcskn plugins</title>
+  <desc id="d">Terminal-style banner: the command intent --why --who --done, the word PLUGINS with a glitch effect, and the line "prompts are projections. intent is the source."</desc>
+  <style>
+    .bg{fill:#070907}
+    .grid{stroke:#0f2a14;stroke-width:1;opacity:.55}
+    .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace}
+    .dim{fill:#3f8f4f;font-size:17px}
+    .ok{fill:#2bff5f;font-size:19px}
+    .title{font-size:104px;font-weight:700;letter-spacing:10px}
+    .base{fill:#f2f2f2}
+    .r{fill:#ff1744;opacity:.85;animation:gr 3.2s steps(1,end) infinite}
+    .c{fill:#00e5ff;opacity:.6;animation:gc 3.2s steps(1,end) infinite}
+    .tag{fill:#f2f2f2;font-size:22px}
+    .cursor{fill:#2bff5f;animation:blink 1s steps(1,end) infinite}
+    .scan{fill:#2bff5f;opacity:.05;animation:scan 5s linear infinite}
+    @keyframes blink{50%{opacity:0}}
+    @keyframes gr{0%,88%,100%{transform:translate(0,0)}90%{transform:translate(-7px,2px)}93%{transform:translate(6px,-2px)}96%{transform:translate(-3px,0)}}
+    @keyframes gc{0%,89%,100%{transform:translate(0,0)}91%{transform:translate(8px,-1px)}94%{transform:translate(-6px,2px)}97%{transform:translate(3px,0)}}
+    @keyframes scan{from{transform:translateY(-60px)}to{transform:translateY(340px)}}
+    @media (prefers-reduced-motion:reduce){.r,.c,.cursor,.scan{animation:none}}
+  </style>
+  <rect class="bg" width="1200" height="320" rx="14"/>
+  <g class="grid">
+    <path d="M0 40H1200M0 80H1200M0 120H1200M0 160H1200M0 200H1200M0 240H1200M0 280H1200"/>
+    <path d="M100 0V320M200 0V320M300 0V320M400 0V320M500 0V320M600 0V320M700 0V320M800 0V320M900 0V320M1000 0V320M1100 0V320"/>
+  </g>
+  <rect class="scan" x="0" y="0" width="1200" height="60"/>
+  <text class="mono dim" x="48" y="56">fsociety@agents:~$ <tspan class="ok">intent --why --who --done</tspan></text>
+  <text class="mono dim" x="48" y="84">[ ok ] claude-code  [ ok ] codex  [ ok ] antigravity  [ ok ] chainabit</text>
+  <g class="mono title">
+    <text class="c" x="48" y="196">PLUGINS</text>
+    <text class="r" x="48" y="196">PLUGINS</text>
+    <text class="base" x="48" y="196">PLUGINS</text>
+  </g>
+  <text class="mono tag" x="52" y="252">prompts are projections. <tspan class="ok">intent is the source.</tspan><tspan class="cursor"> &#9608;</tspan></text>
+  <text class="mono dim" x="52" y="290">open plugin hub &#183; agent skills &#183; MIT</text>
+</svg>
