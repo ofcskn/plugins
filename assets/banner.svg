@@ -26,8 +26,8 @@
     <path d="M100 0V320M200 0V320M300 0V320M400 0V320M500 0V320M600 0V320M700 0V320M800 0V320M900 0V320M1000 0V320M1100 0V320"/>
   </g>
   <rect class="scan" x="0" y="0" width="1200" height="60"/>
-  <text class="mono dim" x="48" y="56">fsociety@agents:~$ <tspan class="ok">intent --why --who --done</tspan></text>
-  <text class="mono dim" x="48" y="84">[ ok ] claude-code  [ ok ] codex  [ ok ] antigravity  [ ok ] chainabit</text>
+  <text class="mono dim" x="48" y="56">lens@conect:~$ <tspan class="ok">intent --why --who --done</tspan></text>
+  <text class="mono dim" x="48" y="84">[ ok ] chainabit  [ ok ] claude-code  [ ok ] codex  [ ok ] antigravity</text>
   <g class="mono title">
     <text class="c" x="48" y="196">PLUGINS</text>
     <text class="r" x="48" y="196">PLUGINS</text>
