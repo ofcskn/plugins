@@ -1,14 +1,12 @@
+# ofcskn plugins
+
+An open hub of portable [Agent Skills](https://agentskills.io) for **Chainabit**, **Claude Code**, **Codex** and **Antigravity (`agy`)**. Every skill starts from the goal behind a request, not from its wording.
+
 <p align="center">
   <img src="assets/banner.svg" alt="Terminal-style banner reading PLUGINS: prompts are projections, intent is the source" width="100%">
 </p>
 
-<p align="center">
-  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-2bff5f?style=for-the-badge&labelColor=070907"></a>
-  <a href="https://github.com/ofcskn/plugins/actions/workflows/validate.yml"><img alt="Validate workflow status" src="https://img.shields.io/github/actions/workflow/status/ofcskn/plugins/validate.yml?branch=main&label=validate&style=for-the-badge&labelColor=070907"></a>
-  <a href="https://agentskills.io/specification"><img alt="Built on the Agent Skills specification" src="https://img.shields.io/badge/agent%20skills-spec-ff1744?style=for-the-badge&labelColor=070907"></a>
-  <a href="CONTRIBUTING.md"><img alt="Pull requests welcome" src="https://img.shields.io/badge/PRs-welcome-00e5ff?style=for-the-badge&labelColor=070907"></a>
-  <a href="https://github.com/ofcskn/plugins/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/ofcskn/plugins?style=for-the-badge&labelColor=070907&color=f2f2f2"></a>
-</p>
+<p align="center"><a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-0f6b2a?style=for-the-badge&labelColor=070907"></a> <a href="https://github.com/ofcskn/plugins/actions/workflows/validate.yml"><img alt="Validate workflow status" src="https://img.shields.io/github/actions/workflow/status/ofcskn/plugins/validate.yml?branch=main&label=validate&style=for-the-badge&labelColor=070907&color=0b5cad"></a> <a href="https://agentskills.io/specification"><img alt="Built on the Agent Skills specification" src="https://img.shields.io/badge/agent%20skills-spec-b3122d?style=for-the-badge&labelColor=070907"></a> <a href="CONTRIBUTING.md"><img alt="Pull requests welcome" src="https://img.shields.io/badge/PRs-welcome-006064?style=for-the-badge&labelColor=070907"></a> <a href="https://github.com/ofcskn/plugins/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/ofcskn/plugins?style=for-the-badge&labelColor=070907&color=f2f2f2"></a></p>
 
 <h3 align="center">Stop prompting the surface. Ship the intent.</h3>
 
@@ -20,9 +18,14 @@ $ intent --why --who --done
 > skills loaded. guessing disabled.
 ```
 
-An open hub of portable [Agent Skills](https://agentskills.io) for **Claude Code**, **Codex**, **Antigravity (`agy`)** and **Chainabit**. Every skill starts from the goal behind a request, not from its wording. No runtime, no network access, no lock-in: plain Markdown and JSON that you can read in a minute.
-
 ## Quick start (30 seconds)
+
+```shellscript
+git clone https://github.com/ofcskn/plugins.git
+node plugins/scripts/install-skills.mjs --plugin intent/intent-kit --target chainabit
+```
+
+That copies the skills to `~/.chainabit/skills`. Other hosts:
 
 ```shellscript
 claude plugin marketplace add ofcskn/plugins
@@ -33,7 +36,18 @@ Then tell your agent what you are really after:
 
 > "Write the report for the board, and first work out what decision it has to support."
 
-On Codex, `agy` or Chainabit, use the [install steps](#install) for your host.
+Codex, Antigravity and the package install for Chainabit are under [Install](#install).
+
+## About
+
+A small, open plugin hub. Plugins are plain Markdown and JSON, with no runtime to install and no network access, and each one is checked against the Agent Skills specification. Anyone can propose a skill through an issue; a maintainer reviews and merges every change. No runtime, no lock-in: skills you can read in a minute.
+
+| Host | How it loads the plugin |
+|------|-------------------------|
+| **Chainabit** | Plugin package (`chainabit-plugin.json`) or `.chainabit/skills` folders |
+| **Claude Code** | Plugin marketplace (`.claude-plugin/`) |
+| **Codex** | Plugin marketplace (`.agents/plugins/marketplace.json`, `.codex-plugin/`) |
+| **Antigravity (`agy`)** | Plugin folder (`.antigravity-plugin/`) or Agent Skills folders |
 
 ## Who it is for
 
@@ -47,49 +61,6 @@ On Codex, `agy` or Chainabit, use the [install steps](#install) for your host.
 - One of: Claude Code, Codex, Antigravity (`agy`) or the Chainabit CLI.
 - `git`, to clone or to let your host fetch the marketplace.
 - Node.js 18 or later, only for the helper scripts in `scripts/` (`validate.mjs`, `install-skills.mjs`). The skills themselves need nothing.
-
-## Join the signal
-
-Found a gap? [Open an issue](https://github.com/ofcskn/plugins/issues/new/choose). Have a fix or a new skill? Send a pull request: start with [CONTRIBUTING.md](CONTRIBUTING.md). Not sure yet? Ask in [Discussions](https://github.com/ofcskn/plugins/discussions) or read [SUPPORT.md](SUPPORT.md).
-
-## Hosts
-
-| Host | How it loads the plugin |
-|------|-------------------------|
-| **Claude Code** | Plugin marketplace (`.claude-plugin/`) |
-| **Codex** | Plugin marketplace (`.agents/plugins/marketplace.json`, `.codex-plugin/`) |
-| **Antigravity (`agy`)** | Plugin folder (`.antigravity-plugin/`) or Agent Skills folders |
-| **Chainabit** | Plugin package (`chainabit-plugin.json`) or `.chainabit/skills` folders |
-
-Licensed under [MIT](LICENSE).
-
-## About
-
-A small, open plugin hub for agent skills. Plugins are plain Markdown and JSON, with no runtime to install and no network access, and each one is checked against the Agent Skills specification. Anyone can propose a skill through an issue; a maintainer reviews and merges every change.
-
-## The intent principle
-
-Every skill in this repository starts from intent, and `scripts/validate.mjs` refuses a skill that omits this sentence:
-
-> Intent prompting (often called intent engineering) means telling an AI not just what to produce, but why you want it and what decision, action, or outcome it needs to support. A prompt is only a projection of your goal: stating the real objective up front stops the model from guessing or giving generic filler.
-
-A skill therefore asks for the goal, the audience and the definition of done before it produces anything, and it names what the result must support.
-
-### References
-
-Primary sources only: specifications, official documentation, and papers (most are arXiv preprints and are marked as such). Nothing is copied from them; follow the links. Blog posts and vendor marketing are deliberately not cited.
-
-| Topic | Source | Type |
-|-------|--------|------|
-| Skill format and progressive disclosure | [Agent Skills specification](https://agentskills.io/specification) | Specification |
-| Prompting techniques, surveyed | Schulhoff et al., [The Prompt Report: A Systematic Survey of Prompt Engineering Techniques](https://arxiv.org/abs/2406.06608), 2024 | arXiv preprint |
-| What goes into a model's context | Mei et al., [A Survey of Context Engineering for Large Language Models](https://arxiv.org/abs/2507.13334), 2025 | arXiv preprint |
-| Curating context for agents | Anthropic, [Effective context engineering for AI agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents) | Official engineering article |
-| Prompting guidance | [Claude prompt engineering overview](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview) and [OpenAI prompt engineering guide](https://developers.openai.com/api/docs/guides/prompt-engineering) | Official documentation |
-| Goals that are stated badly get gamed (`intent-to-guardrails`, `intent-to-metrics`) | Amodei et al., [Concrete Problems in AI Safety](https://arxiv.org/abs/1606.06565), 2016; Manheim and Garrabrant, [Categorizing Variants of Goodhart's Law](https://arxiv.org/abs/1803.04585), 2018; DeepMind, [Specification gaming: the flip side of AI ingenuity](https://deepmind.google/blog/specification-gaming-the-flip-side-of-ai-ingenuity/) | arXiv preprints; official article |
-| Intent classification and out-of-scope requests (`intent-to-routing`) | Larson et al., [An Evaluation Dataset for Intent Classification and Out-of-Scope Prediction](https://arxiv.org/abs/1909.02027), EMNLP-IJCNLP 2019 | Peer-reviewed paper |
-
-References are verified when they are added. Propose another through an issue, with the link and what it supports.
 
 ## Catalogue
 
@@ -120,9 +91,58 @@ These plugins start from intent: the goal behind a request (what must be true af
 | `intent-to-review` | a review of an output against its intent, with a verdict and prioritised fixes | QA, code review, "did this solve the problem?" |
 | `intent-to-content` | content built around reader, job, channel and proof, in testable variants | posts, emails, landing copy, ads |
 
+## The intent principle
+
+Every skill in this repository starts from intent, and `scripts/validate.mjs` refuses a skill that omits this sentence:
+
+> Intent prompting (often called intent engineering) means telling an AI not just what to produce, but why you want it and what decision, action, or outcome it needs to support. A prompt is only a projection of your goal: stating the real objective up front stops the model from guessing or giving generic filler.
+
+A skill therefore asks for the goal, the audience and the definition of done before it produces anything, and it names what the result must support.
+
+### References
+
+Primary sources only: specifications, official documentation, and papers (most are arXiv preprints and are marked as such). Nothing is copied from them; follow the links. Blog posts and vendor marketing are deliberately not cited.
+
+| Topic | Source | Type |
+|-------|--------|------|
+| Skill format and progressive disclosure | [Agent Skills specification](https://agentskills.io/specification) | Specification |
+| Prompting techniques, surveyed | Schulhoff et al., [The Prompt Report: A Systematic Survey of Prompt Engineering Techniques](https://arxiv.org/abs/2406.06608), 2024 | arXiv preprint |
+| What goes into a model's context | Mei et al., [A Survey of Context Engineering for Large Language Models](https://arxiv.org/abs/2507.13334), 2025 | arXiv preprint |
+| Curating context for agents | Anthropic, [Effective context engineering for AI agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents) | Official engineering article |
+| Prompting guidance | [Claude prompt engineering overview](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview) and [OpenAI prompt engineering guide](https://developers.openai.com/api/docs/guides/prompt-engineering) | Official documentation |
+| Goals that are stated badly get gamed (`intent-to-guardrails`, `intent-to-metrics`) | Amodei et al., [Concrete Problems in AI Safety](https://arxiv.org/abs/1606.06565), 2016; Manheim and Garrabrant, [Categorizing Variants of Goodhart's Law](https://arxiv.org/abs/1803.04585), 2018; DeepMind, [Specification gaming: the flip side of AI ingenuity](https://deepmind.google/blog/specification-gaming-the-flip-side-of-ai-ingenuity/) | arXiv preprints; official article |
+| Intent classification and out-of-scope requests (`intent-to-routing`) | Larson et al., [An Evaluation Dataset for Intent Classification and Out-of-Scope Prediction](https://arxiv.org/abs/1909.02027), EMNLP-IJCNLP 2019 | Peer-reviewed paper |
+
+References are verified when they are added. Propose another through an issue, with the link and what it supports.
+
 ## Install
 
 Each host below installs the whole plugin. To install only some skills, see [Any other Agent Skills host](#any-other-agent-skills-host).
+
+### Chainabit
+
+Chainabit installs the plugin package (`chainabit-plugin.json`) from this repository, pinned to a commit. The package stays inactive until you activate it, and activation grants no file, shell, network or account authority. The plugin requests none.
+
+```shellscript
+chainabit plugins add https://github.com/ofcskn/plugins.git --to local \
+  --revision <40-character-commit-sha> --path plugins/intent/intent-kit
+# review the package, digest and requests it shows, then:
+chainabit plugins add https://github.com/ofcskn/plugins.git --to local \
+  --revision <40-character-commit-sha> --path plugins/intent/intent-kit --confirm-install
+chainabit plugins activate plugin-intent-kit
+chainabit plugins status --local
+```
+
+Other ways to install:
+
+- **One skill to the cloud workspace,** so that cloud agents can use it: `chainabit skills add plugins/intent/intent-kit/skills/intent-to-report --to cloud`. The command shows the files, then asks for `--confirm`.
+- **Plain skill folders:** copy skills to `~/.chainabit/skills` (user) or `<repo>/.chainabit/skills` (project, trusted folders only). No import is needed:
+
+  ```shellscript
+  node scripts/install-skills.mjs --plugin intent/intent-kit --target chainabit
+  ```
+
+Chao loads a skill by name when a task needs it. It sees each skill's name and the first 300 characters of its description.
 
 ### Claude Code
 
@@ -179,31 +199,6 @@ node scripts/install-skills.mjs --plugin intent/intent-kit --target agents
 
 The skills then appear in `/skills` and in `/` autocomplete.
 
-### Chainabit
-
-Chainabit installs the plugin package (`chainabit-plugin.json`) from this repository, pinned to a commit. The package stays inactive until you activate it, and activation grants no file, shell, network or account authority. The plugin requests none.
-
-```shellscript
-chainabit plugins add https://github.com/ofcskn/plugins.git --to local \
-  --revision <40-character-commit-sha> --path plugins/intent/intent-kit
-# review the package, digest and requests it shows, then:
-chainabit plugins add https://github.com/ofcskn/plugins.git --to local \
-  --revision <40-character-commit-sha> --path plugins/intent/intent-kit --confirm-install
-chainabit plugins activate plugin-intent-kit
-chainabit plugins status --local
-```
-
-Other ways to install:
-
-- **One skill to the cloud workspace,** so that cloud agents can use it: `chainabit skills add plugins/intent/intent-kit/skills/intent-to-report --to cloud`. The command shows the files, then asks for `--confirm`.
-- **Plain skill folders:** copy skills to `~/.chainabit/skills` (user) or `<repo>/.chainabit/skills` (project, trusted folders only). No import is needed:
-
-  ```shellscript
-  node scripts/install-skills.mjs --plugin intent/intent-kit --target chainabit
-  ```
-
-Chao loads a skill by name when a task needs it. It sees each skill's name and the first 300 characters of its description.
-
 ### Any other Agent Skills host
 
 Copy the skill folders you want into the host's skills directory. `scripts/install-skills.mjs` does this; it needs Node 18 or later and no dependencies.
@@ -212,6 +207,26 @@ Copy the skill folders you want into the host's skills directory. `scripts/insta
 node scripts/install-skills.mjs --plugin intent/intent-kit --target <agents|claude|chainabit|gemini|path> \
   [--only intent-to-brief,intent-to-report] [--force] [--dry-run]
 ```
+
+## Example
+
+Ask: *"Write a social post about sustainable fitness habits."* With `intent-to-brief` loaded, the agent first answers the intent, then writes:
+
+```text
+Outcome        readers click through to the new article
+Why            drive traffic to the blog
+Audience       busy adults who tried and dropped workout plans
+Done when      one post under 280 characters, one habit, one link, no medical claims
+Priorities     1. accuracy  2. click-through  3. brevity
+Non-goals      a thread, hashtag stuffing, product promotion
+Open question  which platform? default: LinkedIn
+```
+
+The brief then feeds `intent-to-content`, `intent-to-report`, `intent-to-eval` and the other skills.
+
+## Help
+
+Questions and ideas: [Discussions](https://github.com/ofcskn/plugins/discussions). Bugs and requests: [issues](https://github.com/ofcskn/plugins/issues/new/choose). Everything else: [SUPPORT.md](SUPPORT.md).
 
 ## Agent Skills structure
 
@@ -265,7 +280,9 @@ Hosts use **progressive disclosure**. At start-up they read only each skill's `n
 └── LICENSE                              MIT
 ```
 
-## Contributing and automation
+## Contributing
+
+Found a gap? [Open an issue](https://github.com/ofcskn/plugins/issues/new/choose). Have a fix or a new skill? Send a pull request; good first issues are [labelled here](https://github.com/ofcskn/plugins/labels/good%20first%20issue).
 
 Start with [CONTRIBUTING.md](CONTRIBUTING.md): issue, then a branch named `ofcskn/ofcskn-<issue>-<description>`, then a pull request with `Closes #<issue>`, squash-merged. Issues use forms (bug, feature or skill request); questions go to Discussions; security reports go through [SECURITY.md](SECURITY.md). Behaviour is governed by the [code of conduct](CODE_OF_CONDUCT.md).
 
