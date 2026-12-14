@@ -15,3 +15,4 @@
 - {name: 'area:manifests', color: 'c5def5', description: 'Host manifests and marketplaces'}
 - {name: 'needs-decision', color: 'e99695', description: 'Waiting for the maintainer'}
 - {name: 'stale', color: 'ededed', description: 'No recent activity'}
+- {name: 'hold', color: 'b60205', description: 'Blocks automatic merge of this pull request'}

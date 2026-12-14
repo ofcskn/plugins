@@ -217,7 +217,7 @@ Hosts use **progressive disclosure**. At start-up they read only each skill's `n
 
 Start with [CONTRIBUTING.md](CONTRIBUTING.md): issue, then a branch named `ofcskn/ofcskn-<issue>-<description>`, then a pull request with `Closes #<issue>`, squash-merged. Issues use forms (bug, feature or skill request); questions go to Discussions; security reports go through [SECURITY.md](SECURITY.md). Behaviour is governed by the [code of conduct](CODE_OF_CONDUCT.md).
 
-`main` is protected by rulesets: pull requests only, squash merge only, linear history, no force-push or deletion, and the checks `validate`, `pr-title`, `pr-checks` and `gitleaks` must pass. Two scheduled agents help maintain the hub: one opens at most a few well-scoped improvement issues, the other implements them as **draft** pull requests and comments on open pull requests. They never merge; the owner does.
+`main` is protected by rulesets: pull requests only, squash merge only, linear history, no force-push or deletion, and the checks `validate`, `pr-title`, `pr-checks` and `gitleaks` must pass. Three scheduled routines help maintain the hub: one opens at most a few well-scoped improvement issues, one implements them as **draft** pull requests and reviews open pull requests, and one merges the repository owner's pull requests when every condition in [AGENTS.md](AGENTS.md) holds (checks green, review clean, 60 minutes old, no `hold` label, no workflow, script or policy file changed). Pull requests from forks and other accounts, and pull requests that touch protected paths, are merged by a maintainer.
 
 ## Validate
 
