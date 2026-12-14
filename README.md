@@ -20,23 +20,42 @@ $ intent --why --who --done
 
 ## Quick start (30 seconds)
 
+Pick your host. Each block installs the same skills.
+
+**Chainabit**
+
 ```shellscript
-git clone https://github.com/ofcskn/plugins.git
-node plugins/scripts/install-skills.mjs --plugin intent/intent-kit --target chainabit
+git clone https://github.com/ofcskn/plugins.git && cd plugins
+chainabit plugins add ./plugins/intent/intent-kit --to local --confirm-install
+chainabit plugins activate plugin-intent-kit
 ```
 
-That copies the skills to `~/.chainabit/skills`. Other hosts:
+**Claude Code**
 
 ```shellscript
 claude plugin marketplace add ofcskn/plugins
 claude plugin install intent-kit@ofcskn-plugins
 ```
 
+**Codex**
+
+```shellscript
+codex plugin marketplace add ofcskn/plugins
+codex plugin add intent-kit@ofcskn-plugins
+```
+
+**Antigravity (`agy`)**
+
+```shellscript
+git clone https://github.com/ofcskn/plugins.git && cd plugins
+agy plugin install ./plugins/intent/intent-kit
+```
+
 Then tell your agent what you are really after:
 
 > "Write the report for the board, and first work out what decision it has to support."
 
-Codex, Antigravity and the package install for Chainabit are under [Install](#install).
+Details, updates and other install paths are under [Install](#install).
 
 ## About
 
