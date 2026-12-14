@@ -10,6 +10,8 @@ metadata:
 
 # Intent to evidence
 
+> **Intent principle.** Intent prompting (often called intent engineering) means telling an AI not just what to produce, but why you want it and what decision, action, or outcome it needs to support. A prompt is only a projection of your goal: stating the real objective up front stops the model from guessing or giving generic filler.
+
 This skill turns an intent into **evidence requirements**: the facts that must be known, the sources that can establish them and the strength each claim needs. It then produces a ledger of what was found. It answers the question "what do we need to know, and do we actually know it?" A report written afterwards (`intent-to-report`) cites only this ledger.
 
 ## Start from the intent

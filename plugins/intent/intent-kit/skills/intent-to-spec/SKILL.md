@@ -10,6 +10,8 @@ metadata:
 
 # Intent to spec
 
+> **Intent principle.** Intent prompting (often called intent engineering) means telling an AI not just what to produce, but why you want it and what decision, action, or outcome it needs to support. A prompt is only a projection of your goal: stating the real objective up front stops the model from guessing or giving generic filler.
+
 A specification says what must be true when a feature is finished and why. It leaves the implementation open unless the implementation is itself a constraint. This skill traces every requirement back to the intent, so that nothing is built without a reason and nothing the intent needs is missing.
 
 ## Start from the intent

@@ -10,6 +10,8 @@ metadata:
 
 # Intent to routing
 
+> **Intent principle.** Intent prompting (often called intent engineering) means telling an AI not just what to produce, but why you want it and what decision, action, or outcome it needs to support. A prompt is only a projection of your goal: stating the real objective up front stops the model from guessing or giving generic filler.
+
 In applications, an intent is the category of what a user wants to do, such as requesting a refund, asking a policy question, troubleshooting an error or comparing options. Identifying the intent first lets the system pick the right workflow, tools and guardrails. This skill designs the taxonomy and the routing, or classifies one request against an existing taxonomy.
 
 ## Mode A: design a taxonomy

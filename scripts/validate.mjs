@@ -13,6 +13,7 @@ const readJson = (path) => {
   catch (error) { fail(relative(root, path), `invalid JSON (${error.message})`); return null; }
 };
 
+const PRINCIPLE = 'Intent prompting (often called intent engineering) means telling an AI not just what to produce, but why you want it and what decision, action, or outcome it needs to support. A prompt is only a projection of your goal: stating the real objective up front stops the model from guessing or giving generic filler.';
 const NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const SEMVER = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
 
@@ -45,6 +46,9 @@ function checkSkill(dir, where) {
   if (data.name !== folder) fail(where, `name "${data.name}" must equal the folder name "${folder}"`);
   if (typeof data.description !== 'string' || data.description.length < 1 || data.description.length > 1024) fail(where, 'description must be 1-1024 characters');
   if (data.license !== 'MIT') fail(where, 'license must be MIT');
+  if (!body.includes(PRINCIPLE)) fail(where, 'SKILL.md must carry the intent principle sentence verbatim (see AGENTS.md)');
+  if (typeof data.compatibility === 'string' && data.compatibility.length > 500) fail(where, 'compatibility must be at most 500 characters');
+  if (/--/.test(String(data.name))) fail(where, 'name must not contain consecutive hyphens');
   if (body.trim().split(/\r?\n/).length > 500) fail(where, 'SKILL.md body should stay under 500 lines; move detail to references/');
 }
 

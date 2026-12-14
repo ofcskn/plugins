@@ -10,6 +10,8 @@ metadata:
 
 # Intent to brief
 
+> **Intent principle.** Intent prompting (often called intent engineering) means telling an AI not just what to produce, but why you want it and what decision, action, or outcome it needs to support. A prompt is only a projection of your goal: stating the real objective up front stops the model from guessing or giving generic filler.
+
 Intent is the goal behind a request: what must be true afterwards, why it matters, who it is for and how success is judged. The prompt is only the surface wording, and context is the information available. This skill turns the surface request into an **intent brief**. Every other `intent-to-*` skill reads that brief as its input.
 
 ## When to use

@@ -8,6 +8,23 @@ This file is for people and coding agents changing this repository. It is the on
 - A plugin is a set of [Agent Skills](https://agentskills.io) plus one manifest per host: Claude Code, Codex, Antigravity (`agy`) and Chainabit.
 - Plugins are grouped by theme: `plugins/<group>/<plugin>/`. The group is the plugin's `category` in the Claude marketplace and its section in the README catalogue. Intent plugins live in `plugins/intent/`.
 
+## Intent principle
+
+Every `SKILL.md` carries this sentence verbatim, directly under its title, and `scripts/validate.mjs` enforces it:
+
+> Intent prompting (often called intent engineering) means telling an AI not just what to produce, but why you want it and what decision, action, or outcome it needs to support. A prompt is only a projection of your goal: stating the real objective up front stops the model from guessing or giving generic filler.
+
+Cite only primary sources (specifications, official documentation, papers). Do not copy article text, and do not cite blogs or vendor marketing.
+
+## Branches, commits and pull requests
+
+- Open or find an issue first. Branch: `ofcskn/ofcskn-<issue>-<description>` (lowercase letters, digits, hyphens), from an up-to-date `main`. Worktrees follow the same name.
+- Conventional Commits (`feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `ci`). One pull request, one squash-merged commit. Never merge `main` into a branch; rebase.
+- The pull request title is a Conventional Commit and the description has `Closes #<issue>` with the number from the branch name.
+- `main` takes no direct push, force-push or deletion. Required checks: `validate`, `pr-title`, `pr-checks`, `gitleaks`.
+- Workflow files pin third-party actions to a full commit SHA with the version in a comment, set `permissions` to the least needed, and pass untrusted values through `env`, never into `run:` text.
+- Agents (including the scheduled ones) open pull requests as drafts and never merge, approve, or change `.github/`, rulesets, `LICENSE`, `SECURITY.md` or `AGENTS.md`; those wait for the owner.
+
 ## Layout rules
 
 - Skill: `plugins/<group>/<plugin>/skills/<skill>/SKILL.md`. The folder name equals the front matter `name` (1 to 64 characters: lowercase letters, digits, single hyphens).

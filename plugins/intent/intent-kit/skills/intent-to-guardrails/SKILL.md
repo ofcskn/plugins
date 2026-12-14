@@ -10,6 +10,8 @@ metadata:
 
 # Intent to guardrails
 
+> **Intent principle.** Intent prompting (often called intent engineering) means telling an AI not just what to produce, but why you want it and what decision, action, or outcome it needs to support. A prompt is only a projection of your goal: stating the real objective up front stops the model from guessing or giving generic filler.
+
 Autonomous systems optimise for whatever they are given. When the goal is vague, the agent fills in the rest of it. Guardrails make the edges of the intent explicit: what may be done, what needs approval, what must never happen, and when the agent should stop and ask.
 
 ## Start from the intent

@@ -1,0 +1,27 @@
+name: pr-checks
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+permissions:
+  contents: read
+jobs:
+  pr-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Branch name and linked issue
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          set -eu
+          pattern='^ofcskn/ofcskn-([0-9]+)-[a-z0-9]+(-[a-z0-9]+)*$'
+          if ! printf '%s' "$HEAD_REF" | grep -Eq "$pattern"; then
+            echo "::error::Branch '$HEAD_REF' must match ofcskn/ofcskn-<issue>-<description> (lowercase, hyphens)."
+            exit 1
+          fi
+          number=$(printf '%s' "$HEAD_REF" | sed -E 's#^ofcskn/ofcskn-([0-9]+)-.*#\1#')
+          if ! printf '%s' "$PR_BODY" | grep -Eiq "(closes|fixes|resolves) #$number([^0-9]|$)"; then
+            echo "::error::The PR description must contain 'Closes #$number' (the issue number in the branch name)."
+            exit 1
+          fi
+          echo "Branch and issue link are valid (issue #$number)."

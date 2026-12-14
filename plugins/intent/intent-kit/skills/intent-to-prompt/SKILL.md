@@ -10,6 +10,8 @@ metadata:
 
 # Intent to prompt
 
+> **Intent principle.** Intent prompting (often called intent engineering) means telling an AI not just what to produce, but why you want it and what decision, action, or outcome it needs to support. A prompt is only a projection of your goal: stating the real objective up front stops the model from guessing or giving generic filler.
+
 A capable model needs to know what success looks like and why far more than it needs a list of steps. This skill compiles an intent brief into a prompt. The prompt carries the objective, the audience, the definition of done, the trade-off order and the output contract, and leaves the method to the model unless the method is itself a requirement.
 
 ## Start from the intent

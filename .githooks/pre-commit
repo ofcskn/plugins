@@ -1,0 +1,2 @@
+#!/bin/sh
+node scripts/validate.mjs || { echo "pre-commit: validation failed; fix the problems above." >&2; exit 1; }

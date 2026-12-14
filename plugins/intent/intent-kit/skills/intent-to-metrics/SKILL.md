@@ -10,6 +10,8 @@ metadata:
 
 # Intent to metrics
 
+> **Intent principle.** Intent prompting (often called intent engineering) means telling an AI not just what to produce, but why you want it and what decision, action, or outcome it needs to support. A prompt is only a projection of your goal: stating the real objective up front stops the model from guessing or giving generic filler.
+
 A metric is the intent made countable. When a metric is chosen badly, people optimise the number instead of the outcome. This skill picks metrics that move only when the intended outcome moves, and adds guardrail metrics that catch gaming of the target and unwanted side effects.
 
 ## Start from the intent

@@ -10,6 +10,8 @@ metadata:
 
 # Intent to decision
 
+> **Intent principle.** Intent prompting (often called intent engineering) means telling an AI not just what to produce, but why you want it and what decision, action, or outcome it needs to support. A prompt is only a projection of your goal: stating the real objective up front stops the model from guessing or giving generic filler.
+
 A decision is good relative to an intent: the same options rank differently under different goals. This skill derives the criteria from the intent first and only then compares the options. That ordering prevents the criteria from being chosen to fit a preferred answer.
 
 ## Start from the intent

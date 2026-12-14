@@ -10,6 +10,8 @@ metadata:
 
 # Intent to review
 
+> **Intent principle.** Intent prompting (often called intent engineering) means telling an AI not just what to produce, but why you want it and what decision, action, or outcome it needs to support. A prompt is only a projection of your goal: stating the real objective up front stops the model from guessing or giving generic filler.
+
 Work can follow every instruction and still miss the point. This skill reviews an output against the intent behind it: whether it achieves the outcome for the audience, within the constraints, without drift.
 
 ## Start from the intent

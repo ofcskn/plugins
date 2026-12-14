@@ -10,6 +10,8 @@ metadata:
 
 # Intent to plan
 
+> **Intent principle.** Intent prompting (often called intent engineering) means telling an AI not just what to produce, but why you want it and what decision, action, or outcome it needs to support. A prompt is only a projection of your goal: stating the real objective up front stops the model from guessing or giving generic filler.
+
 A plan is a path from the current state to the outcome in the intent. This skill works backwards from the definition of done. Every step in the resulting plan exists because a success criterion needs it, and every milestone can be verified.
 
 ## Start from the intent

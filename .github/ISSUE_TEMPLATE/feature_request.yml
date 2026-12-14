@@ -1,0 +1,35 @@
+name: Feature or skill request
+description: Propose a new skill, a change to a skill or a new host
+title: "feat: "
+labels: ["type:feat"]
+body:
+  - type: textarea
+    id: intent
+    attributes:
+      label: Intent
+      description: What outcome do you need, why, and who is it for? Start from the goal, not the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: The skill, plugin or change you suggest, and what it would produce.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Observable checks that show it is done, one per line.
+      placeholder: |
+        - [ ] SKILL.md passes `node scripts/validate.mjs`
+        - [ ] The description states what it does and when to use it
+        - [ ] An example shows the output template
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives and references
+      description: Alternatives considered. Link only primary sources (specifications, official documentation, peer-reviewed papers or preprints).

@@ -10,6 +10,8 @@ metadata:
 
 # Intent to report
 
+> **Intent principle.** Intent prompting (often called intent engineering) means telling an AI not just what to produce, but why you want it and what decision, action, or outcome it needs to support. A prompt is only a projection of your goal: stating the real objective up front stops the model from guessing or giving generic filler.
+
 A report exists to change what its reader knows or does. This skill derives the report's shape from the intent: the reader, the decision and the definition of done. It then writes an answer-first document whose claims all trace back to evidence.
 
 ## Start from the intent

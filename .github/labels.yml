@@ -1,0 +1,17 @@
+- {name: 'type:feat', color: '0e8a16', description: 'New skill, plugin or capability'}
+- {name: 'type:fix', color: 'd73a4a', description: 'Fixes a defect'}
+- {name: 'type:docs', color: '0075ca', description: 'Documentation only'}
+- {name: 'type:skill', color: '5319e7', description: 'Touches a SKILL.md or skill resources'}
+- {name: 'type:chore', color: 'cfd3d7', description: 'Maintenance with no user-facing change'}
+- {name: 'priority:p0', color: 'b60205', description: 'Blocks installation or breaks a host'}
+- {name: 'priority:p1', color: 'd93f0b', description: 'Important, do next'}
+- {name: 'priority:p2', color: 'fbca04', description: 'Useful, no deadline'}
+- {name: 'good first issue', color: '7057ff', description: 'Small, well-scoped, suitable for a first contribution'}
+- {name: 'help wanted', color: '008672', description: 'Contributions welcome'}
+- {name: 'agent:ready', color: '1d76db', description: 'Scoped well enough for an agent to implement; set only by a maintainer or the issue agent'}
+- {name: 'agent:auto', color: 'bfdadc', description: 'Opened or changed by an autonomous agent'}
+- {name: 'area:intent', color: 'c5def5', description: 'plugins/intent'}
+- {name: 'area:ci', color: 'c5def5', description: 'Workflows, hooks, scripts'}
+- {name: 'area:manifests', color: 'c5def5', description: 'Host manifests and marketplaces'}
+- {name: 'needs-decision', color: 'e99695', description: 'Waiting for the maintainer'}
+- {name: 'stale', color: 'ededed', description: 'No recent activity'}

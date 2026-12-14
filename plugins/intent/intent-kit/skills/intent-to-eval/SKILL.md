@@ -10,6 +10,8 @@ metadata:
 
 # Intent to eval
 
+> **Intent principle.** Intent prompting (often called intent engineering) means telling an AI not just what to produce, but why you want it and what decision, action, or outcome it needs to support. A prompt is only a projection of your goal: stating the real objective up front stops the model from guessing or giving generic filler.
+
 An evaluation makes the intent measurable. This skill converts the definition of done into criteria that can be checked by code, by a rubric or by a person, and into test cases that probe where the intent is most likely to be missed.
 
 ## Start from the intent

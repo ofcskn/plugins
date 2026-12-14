@@ -1,0 +1,48 @@
+name: Bug report
+description: A skill, manifest, script or install step does not work as documented
+title: "fix: "
+labels: ["type:fix"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not include secrets, personal data or private file paths. Report security problems privately (see SECURITY.md), not here.
+  - type: dropdown
+    id: host
+    attributes:
+      label: Host
+      options: [Claude Code, Codex, Antigravity (agy), Chainabit, Other Agent Skills host]
+    validations:
+      required: true
+  - type: input
+    id: plugin
+    attributes:
+      label: Plugin and skill
+      placeholder: intent-kit / intent-to-report
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The exact commands or prompts, in order.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Host and version (for example the output of the host's --version), operating system, how the plugin was installed.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Output or logs
+      render: shell

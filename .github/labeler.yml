@@ -1,0 +1,15 @@
+'area:intent':
+  - changed-files:
+      - any-glob-to-any-file: ['plugins/intent/**']
+'type:docs':
+  - changed-files:
+      - any-glob-to-any-file: ['**/*.md', 'docs/**']
+'area:ci':
+  - changed-files:
+      - any-glob-to-any-file: ['.github/**', '.githooks/**', 'scripts/**']
+'area:manifests':
+  - changed-files:
+      - any-glob-to-any-file: ['**/plugin.json', '**/chainabit-plugin.json', '**/marketplace.json']
+'type:skill':
+  - changed-files:
+      - any-glob-to-any-file: ['plugins/**/skills/**']

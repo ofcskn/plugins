@@ -10,6 +10,8 @@ metadata:
 
 # Intent to handoff
 
+> **Intent principle.** Intent prompting (often called intent engineering) means telling an AI not just what to produce, but why you want it and what decision, action, or outcome it needs to support. A prompt is only a projection of your goal: stating the real objective up front stops the model from guessing or giving generic filler.
+
 The receiver of a handoff knows only what the handoff says. Every unstated assumption becomes either a question or a mistake. This skill writes a handoff that carries the intent, not just the task.
 
 ## Start from the intent

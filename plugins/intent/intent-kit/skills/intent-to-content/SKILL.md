@@ -10,6 +10,8 @@ metadata:
 
 # Intent to content
 
+> **Intent principle.** Intent prompting (often called intent engineering) means telling an AI not just what to produce, but why you want it and what decision, action, or outcome it needs to support. A prompt is only a projection of your goal: stating the real objective up front stops the model from guessing or giving generic filler.
+
 "Write a post about sustainable fitness habits" names a topic. An intent names a reader, a change in that reader and a way to judge whether the change happened. This skill writes from the intent, so that the content does a job instead of covering a subject.
 
 ## Start from the intent

@@ -11,6 +11,34 @@ ofcskn's agent plugins, grouped by theme. Every plugin is a set of portable [Age
 
 Licensed under [MIT](LICENSE).
 
+## About
+
+A small, open plugin hub for agent skills. Plugins are plain Markdown and JSON, with no runtime to install and no network access, and each one is checked against the Agent Skills specification. Anyone can propose a skill through an issue; a maintainer reviews and merges every change.
+
+## The intent principle
+
+Every skill in this repository starts from intent, and `scripts/validate.mjs` refuses a skill that omits this sentence:
+
+> Intent prompting (often called intent engineering) means telling an AI not just what to produce, but why you want it and what decision, action, or outcome it needs to support. A prompt is only a projection of your goal: stating the real objective up front stops the model from guessing or giving generic filler.
+
+A skill therefore asks for the goal, the audience and the definition of done before it produces anything, and it names what the result must support.
+
+### References
+
+Primary sources only: specifications, official documentation, and papers (most are arXiv preprints and are marked as such). Nothing is copied from them; follow the links. Blog posts and vendor marketing are deliberately not cited.
+
+| Topic | Source | Type |
+|-------|--------|------|
+| Skill format and progressive disclosure | [Agent Skills specification](https://agentskills.io/specification) | Specification |
+| Prompting techniques, surveyed | Schulhoff et al., [The Prompt Report: A Systematic Survey of Prompt Engineering Techniques](https://arxiv.org/abs/2406.06608), 2024 | arXiv preprint |
+| What goes into a model's context | Mei et al., [A Survey of Context Engineering for Large Language Models](https://arxiv.org/abs/2507.13334), 2025 | arXiv preprint |
+| Curating context for agents | Anthropic, [Effective context engineering for AI agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents) | Official engineering article |
+| Prompting guidance | [Claude prompt engineering overview](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview) and [OpenAI prompt engineering guide](https://developers.openai.com/api/docs/guides/prompt-engineering) | Official documentation |
+| Goals that are stated badly get gamed (`intent-to-guardrails`, `intent-to-metrics`) | Amodei et al., [Concrete Problems in AI Safety](https://arxiv.org/abs/1606.06565), 2016; Manheim and Garrabrant, [Categorizing Variants of Goodhart's Law](https://arxiv.org/abs/1803.04585), 2018; DeepMind, [Specification gaming: the flip side of AI ingenuity](https://deepmind.google/blog/specification-gaming-the-flip-side-of-ai-ingenuity/) | arXiv preprints; official article |
+| Intent classification and out-of-scope requests (`intent-to-routing`) | Larson et al., [An Evaluation Dataset for Intent Classification and Out-of-Scope Prediction](https://arxiv.org/abs/1909.02027), EMNLP-IJCNLP 2019 | Peer-reviewed paper |
+
+References are verified when they are added. Propose another through an issue, with the link and what it supports.
+
 ## Catalogue
 
 ### Intent
@@ -184,6 +212,12 @@ Hosts use **progressive disclosure**. At start-up they read only each skill's `n
 ├── AGENTS.md                            rules for people and agents changing this repository
 └── LICENSE                              MIT
 ```
+
+## Contributing and automation
+
+Start with [CONTRIBUTING.md](CONTRIBUTING.md): issue, then a branch named `ofcskn/ofcskn-<issue>-<description>`, then a pull request with `Closes #<issue>`, squash-merged. Issues use forms (bug, feature or skill request); questions go to Discussions; security reports go through [SECURITY.md](SECURITY.md). Behaviour is governed by the [code of conduct](CODE_OF_CONDUCT.md).
+
+`main` is protected by rulesets: pull requests only, squash merge only, linear history, no force-push or deletion, and the checks `validate`, `pr-title`, `pr-checks` and `gitleaks` must pass. Two scheduled agents help maintain the hub: one opens at most a few well-scoped improvement issues, the other implements them as **draft** pull requests and comments on open pull requests. They never merge; the owner does.
 
 ## Validate
 
