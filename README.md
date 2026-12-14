@@ -27,7 +27,7 @@ Pick your host. Each block installs the same skills.
 ```shellscript
 git clone https://github.com/ofcskn/plugins.git && cd plugins
 chainabit plugins add ./plugins/intent/intent-kit --to local --confirm-install
-chainabit plugins activate plugin-intent-kit
+chainabit plugins activate plugin-intent-kit --confirm-activate
 ```
 
 **Claude Code**
@@ -148,7 +148,7 @@ chainabit plugins add https://github.com/ofcskn/plugins.git --to local \
 # review the package, digest and requests it shows, then:
 chainabit plugins add https://github.com/ofcskn/plugins.git --to local \
   --revision <40-character-commit-sha> --path plugins/intent/intent-kit --confirm-install
-chainabit plugins activate plugin-intent-kit
+chainabit plugins activate plugin-intent-kit --confirm-activate
 chainabit plugins status --local
 ```
 
