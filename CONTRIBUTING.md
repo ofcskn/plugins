@@ -27,7 +27,7 @@ Issues labelled `good first issue` are small and well scoped. `help wanted` mark
 
 ## Automated agents
 
-Two scheduled agents propose issues and open draft pull requests, under the same rules. They never merge. Their issues carry the `agent:auto` label. A maintainer reviews and merges everything.
+Scheduled agents propose issues (label `agent:auto`), open draft pull requests, and review pull requests. A third routine merges pull requests of the repository owner account once every condition in [AGENTS.md](AGENTS.md) holds; pull requests that touch workflows, scripts or policy files are always merged by a maintainer. Add the label `hold` to keep a pull request from being merged automatically.
 
 ## Privacy
 

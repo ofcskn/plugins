@@ -23,7 +23,8 @@ Cite only primary sources (specifications, official documentation, papers). Do n
 - The pull request title is a Conventional Commit and the description has `Closes #<issue>` with the number from the branch name.
 - `main` takes no direct push, force-push or deletion. Required checks: `validate`, `pr-title`, `pr-checks`, `gitleaks`.
 - Workflow files pin third-party actions to a full commit SHA with the version in a comment, set `permissions` to the least needed, and pass untrusted values through `env`, never into `run:` text.
-- Agents (including the scheduled ones) open pull requests as drafts and never merge, approve, or change `.github/`, rulesets, `LICENSE`, `SECURITY.md` or `AGENTS.md`; those wait for the owner.
+- The issue and implementation routines open pull requests as drafts and never merge or approve. They never change `.github/`, `.githooks/`, `scripts/`, rulesets, `LICENSE`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `CONTRIBUTING.md` or `AGENTS.md`; those wait for the owner.
+- A separate merge routine runs every three hours. It squash-merges at most one pull request per run, and only when all of these hold: the author is the repository owner account and the branch is in this repository (no forks); the title, branch name and `Closes #<issue>` follow the rules above; every required check passes on the current head commit; the review comment for the current head commit ends with `Verdict: ready for owner review` and lists no blocking finding; its own pass finds no leaked data, no scope beyond the issue and no missing intent principle; the head commit is at least 60 minutes old; no label `hold` is set; and no changed file is under `.github/`, `.githooks/`, `scripts/`, or is `LICENSE`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `CONTRIBUTING.md` or `AGENTS.md`. It does not bypass rulesets. To stop it for one pull request, add the label `hold`; to stop it entirely, pause the routine.
 
 ## Layout rules
 
