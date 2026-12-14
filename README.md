@@ -1,0 +1,199 @@
+# ofcskn plugins
+
+ofcskn's agent plugins, grouped by theme. Every plugin is a set of portable [Agent Skills](https://agentskills.io): plain folders with a `SKILL.md`. Each plugin ships manifests for four hosts, so the same skills install in all of them:
+
+| Host | How it loads the plugin |
+|------|-------------------------|
+| **Claude Code** | Plugin marketplace (`.claude-plugin/`) |
+| **Codex** | Plugin marketplace (`.agents/plugins/marketplace.json`, `.codex-plugin/`) |
+| **Antigravity (`agy`)** | Plugin folder (`.antigravity-plugin/`) or Agent Skills folders |
+| **Chainabit** | Plugin package (`chainabit-plugin.json`) or `.chainabit/skills` folders |
+
+Licensed under [MIT](LICENSE).
+
+## Catalogue
+
+### Intent
+
+These plugins start from intent: the goal behind a request (what must be true afterwards, why, for whom and how success is judged) rather than from its literal wording.
+
+| Plugin | Skills | What it does |
+|--------|--------|--------------|
+| [`intent-kit`](plugins/intent/intent-kit) | 14 | Turns an intent into the artefact the work needs. |
+
+**`intent-kit` skills.** Start with `intent-to-brief`; every other skill reads the brief it produces.
+
+| Skill | Turns an intent into… | Use when |
+|-------|----------------------|----------|
+| `intent-to-brief` | an intent brief: outcome, why, audience, definition of done, constraints, ranked priorities, non-goals, open questions | a request is vague, or before any other intent skill |
+| `intent-to-evidence` | evidence requirements and an evidence ledger with provenance, coverage gaps and refusals | a question must be answered from data, not opinion |
+| `intent-to-report` | an answer-first report for a named reader and decision, with every claim tied to evidence | a report, analysis, audit or status update is needed |
+| `intent-to-prompt` | a prompt or system prompt stating goal, audience, success criteria, priorities and output contract | writing or fixing a prompt or agent instruction |
+| `intent-to-plan` | a backwards-planned execution plan with verifiable milestones, checkpoints and stop conditions | multi-step, multi-person or long-running work |
+| `intent-to-eval` | gates, a weighted rubric, typical, edge, adversarial and out-of-scope test cases, and thresholds | defining "done", building evals, comparing versions |
+| `intent-to-guardrails` | allowed, gated and forbidden actions, budgets, escalation triggers and a safe failure mode | before giving an agent autonomy, tools or money |
+| `intent-to-routing` | an intent taxonomy and routing table, or the classification of one request | chatbots, triage, dispatchers, tool selection |
+| `intent-to-handoff` | a self-contained delegation brief for an agent or a person | delegating, spawning sub-agents, writing tickets |
+| `intent-to-decision` | a decision record: criteria fixed first, real options, evidence, recommendation, cruxes | choosing between options; ADRs |
+| `intent-to-metrics` | one primary metric, leading indicators, guardrail metrics, baselines and a decision rule | KPIs, OKRs, experiment metrics |
+| `intent-to-spec` | a traced, testable product or technical specification | feature specs, PRDs, RFCs, implementation issues |
+| `intent-to-review` | a review of an output against its intent, with a verdict and prioritised fixes | QA, code review, "did this solve the problem?" |
+| `intent-to-content` | content built around reader, job, channel and proof, in testable variants | posts, emails, landing copy, ads |
+
+## Install
+
+Each host below installs the whole plugin. To install only some skills, see [Any other Agent Skills host](#any-other-agent-skills-host).
+
+### Claude Code
+
+```shellscript
+claude plugin marketplace add ofcskn/plugins
+claude plugin install intent-kit@ofcskn-plugins
+```
+
+On Claude Code 2.1.275 or later, one step also works: `/plugin install intent-kit --marketplace ofcskn/plugins`. Inside a session, the two steps are `/plugin marketplace add ofcskn/plugins` and `/plugin install intent-kit@ofcskn-plugins`. Claude invokes the skills on its own when a request matches their description. You can also call one directly: `/intent-kit:intent-to-report`. Update with `claude plugin marketplace update ofcskn-plugins`.
+
+To share the plugin with a team, add it to the project's `.claude/settings.json`:
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "ofcskn-plugins": { "source": { "source": "github", "repo": "ofcskn/plugins" } }
+  },
+  "enabledPlugins": { "intent-kit@ofcskn-plugins": true }
+}
+```
+
+**Claude apps and the API:** zip one skill folder (for example `plugins/intent/intent-kit/skills/intent-to-report`) and upload it under *Settings → Capabilities → Skills*, or through the Skills API.
+
+### Codex
+
+```shellscript
+codex plugin marketplace add ofcskn/plugins
+codex plugin add intent-kit@ofcskn-plugins
+```
+
+Codex reads the marketplace from `.agents/plugins/marketplace.json` and the plugin from `.codex-plugin/plugin.json`. Mention a skill by name (`$intent-to-report`) or let Codex choose it from the description. Update with `codex plugin marketplace upgrade`.
+
+Without the plugin system, copy the skills to a folder Codex reads: `~/.agents/skills` for the user, or `.agents/skills` in a repository.
+
+```shellscript
+node scripts/install-skills.mjs --plugin intent/intent-kit --target agents
+```
+
+### Antigravity (`agy`)
+
+Antigravity loads a plugin from a folder that holds `.antigravity-plugin/plugin.json`:
+
+```shellscript
+git clone https://github.com/ofcskn/plugins.git
+agy plugin validate plugins/plugins/intent/intent-kit
+agy plugin install plugins/plugins/intent/intent-kit
+```
+
+Alternatively, install the skills as plain Agent Skills, which `agy` reads from `~/.agents/skills` (all workspaces), `~/.gemini/skills` or `.agents/skills` in a workspace:
+
+```shellscript
+node scripts/install-skills.mjs --plugin intent/intent-kit --target agents
+```
+
+The skills then appear in `/skills` and in `/` autocomplete.
+
+### Chainabit
+
+Chainabit installs the plugin package (`chainabit-plugin.json`) from this repository, pinned to a commit. The package stays inactive until you activate it, and activation grants no file, shell, network or account authority. The plugin requests none.
+
+```shellscript
+chainabit plugins add https://github.com/ofcskn/plugins.git --to local \
+  --revision <40-character-commit-sha> --path plugins/intent/intent-kit
+# review the package, digest and requests it shows, then:
+chainabit plugins add https://github.com/ofcskn/plugins.git --to local \
+  --revision <40-character-commit-sha> --path plugins/intent/intent-kit --confirm-install
+chainabit plugins activate plugin-intent-kit
+chainabit plugins status --local
+```
+
+Other ways to install:
+
+- **One skill to the cloud workspace,** so that cloud agents can use it: `chainabit skills add plugins/intent/intent-kit/skills/intent-to-report --to cloud`. The command shows the files, then asks for `--confirm`.
+- **Plain skill folders:** copy skills to `~/.chainabit/skills` (user) or `<repo>/.chainabit/skills` (project, trusted folders only). No import is needed:
+
+  ```shellscript
+  node scripts/install-skills.mjs --plugin intent/intent-kit --target chainabit
+  ```
+
+Chao loads a skill by name when a task needs it. It sees each skill's name and the first 300 characters of its description.
+
+### Any other Agent Skills host
+
+Copy the skill folders you want into the host's skills directory. `scripts/install-skills.mjs` does this; it needs Node 18 or later and no dependencies.
+
+```shellscript
+node scripts/install-skills.mjs --plugin intent/intent-kit --target <agents|claude|chainabit|gemini|path> \
+  [--only intent-to-brief,intent-to-report] [--force] [--dry-run]
+```
+
+## Agent Skills structure
+
+A skill is a folder whose name is the skill's name, with a `SKILL.md` at its root:
+
+```text
+intent-to-report/
+├── SKILL.md          required: YAML front matter + Markdown instructions
+├── references/       optional: detail loaded only when needed
+├── scripts/          optional: executable helpers
+└── assets/           optional: templates, images, data
+```
+
+`SKILL.md` starts with YAML front matter:
+
+```markdown
+---
+name: intent-to-report            # 1-64 chars: lowercase letters, digits, single hyphens; equals the folder name
+description: What the skill does and when to use it.   # 1-1024 chars; the host matches requests against it
+license: MIT                      # optional
+metadata:                         # optional string map
+  author: ofcskn
+  version: "1.0.0"
+---
+
+# Instructions in Markdown
+```
+
+Hosts use **progressive disclosure**. At start-up they read only each skill's `name` and `description`. They load the body of `SKILL.md` when a task matches, and they load files in `references/`, `scripts/` or `assets/` only when the instructions point to them. A short description that names both the capability and its triggers is therefore what decides whether a skill is ever used.
+
+## Repository layout
+
+```text
+.
+├── .claude-plugin/marketplace.json      Claude Code marketplace (catalogue of every plugin)
+├── .agents/plugins/marketplace.json     Codex marketplace
+├── plugins/
+│   └── <group>/                         a theme, e.g. intent
+│       └── <plugin>/
+│           ├── .claude-plugin/plugin.json
+│           ├── .codex-plugin/plugin.json
+│           ├── .antigravity-plugin/plugin.json
+│           ├── chainabit-plugin.json
+│           ├── assets/logo.svg
+│           ├── README.md
+│           └── skills/<skill>/SKILL.md
+├── scripts/
+│   ├── validate.mjs                     checks skills, manifests and marketplaces
+│   └── install-skills.mjs               copies skills into an Agent Skills folder
+├── AGENTS.md                            rules for people and agents changing this repository
+└── LICENSE                              MIT
+```
+
+## Validate
+
+```shellscript
+node scripts/validate.mjs                                 # this repository's own checks
+claude plugin validate plugins/intent/intent-kit          # Claude Code
+agy plugin validate plugins/intent/intent-kit             # Antigravity
+chainabit plugins add plugins/intent/intent-kit --to local   # Chainabit: shows the package; installs nothing without --confirm-install
+```
+
+## License
+
+[MIT](LICENSE) © 2026 ofcskn

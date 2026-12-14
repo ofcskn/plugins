@@ -1,0 +1,78 @@
+---
+name: intent-to-brief
+description: Turn a vague or literal request into an explicit intent brief (outcome, why, audience, definition of done, constraints, ranked priorities, non-goals, open questions) before any work starts. Use when a request is underspecified, when the goal behind the words is unclear, before delegating to an agent, or when another intent-to-* skill needs a brief as input.
+license: MIT
+metadata:
+  author: ofcskn
+  group: intent
+  version: "1.0.0"
+---
+
+# Intent to brief
+
+Intent is the goal behind a request: what must be true afterwards, why it matters, who it is for and how success is judged. The prompt is only the surface wording, and context is the information available. This skill turns the surface request into an **intent brief**. Every other `intent-to-*` skill reads that brief as its input.
+
+## When to use
+
+- The request states an activity ("write a post", "analyse the funnel") but not the outcome it should produce.
+- The work will be delegated, run autonomously or evaluated later.
+- Two reasonable readings of the request would lead to different work.
+
+## Procedure
+
+1. **Keep the request verbatim.** Copy the user's words exactly. Never paraphrase them into the request field; an interpretation goes in the other fields.
+2. **Extract what is stated.** Fill each field below only from what the user said or what the available context establishes. Mark each value `stated`, `inferred` or `assumed`.
+3. **Infer the outcome, not the method.** Ask "what will be different once this is done, and for whom?" An outcome is a state of the world ("the team can choose a vendor on Friday"), not an activity ("write a comparison").
+4. **Write the definition of done as checks.** Each criterion must be observable by someone other than the author: a reader, a test, a metric, a decision taken.
+5. **Rank the priorities.** When two goals conflict (accuracy and brevity, speed and completeness, safety and helpfulness), say which one wins. A ranked list makes conflicts resolve predictably.
+6. **Name the non-goals.** These are things a capable agent might do but must not do, such as widening the scope or adding channels or platforms nobody asked for.
+7. **Separate material ambiguity from detail.** An ambiguity is material if resolving it either way changes the work or the result. Ask only about material ambiguities, at most three questions, each with a proposed default. For everything else, assume, record the assumption and proceed.
+8. **Never widen the scope.** A request about one platform, audience, market or period stays there. "Neutral" (nothing stated) does not mean "everything".
+
+## Output: the intent brief
+
+```markdown
+## Intent brief
+
+- **Request (verbatim):** "<exact words>"
+- **Outcome:** <the state that should exist afterwards> [stated|inferred|assumed]
+- **Why:** <the decision, goal or problem this serves> [...]
+- **Audience:** <who uses the result, what they already know, what they will do with it> [...]
+- **Definition of done:**
+  1. <observable check>
+  2. <observable check>
+- **Constraints:** <hard limits: scope, time, budget, format, length, tone, policy, tools, data access>
+- **Priorities (ranked):** 1. <wins first> 2. <...> 3. <...>
+- **Non-goals:** <what must not be done or expanded>
+- **Context available:** <documents, data, tools, prior decisions>
+- **Assumptions:** <assumed values, each one reversible>
+- **Open questions (material only):** <question; proposed default>
+- **Next skill:** <intent-to-report | intent-to-evidence | intent-to-plan | ...>
+```
+
+## Quality checks
+
+- Could a different agent do the right work from this brief alone, without the conversation?
+- Is every success criterion observable rather than a matter of taste ("clear", "good")?
+- Does the brief name at least one non-goal?
+- Is each assumption labelled as an assumption rather than presented as a fact?
+- Did you keep the questions to the material ones?
+
+## Anti-patterns
+
+- Restating the request in other words and calling that the outcome.
+- A role prompt ("you are an expert…") in place of an outcome.
+- Asking ten clarifying questions where three defaults would do.
+- Silently adding scope "to be helpful".
+
+## Example
+
+Request: "Write a social media post about sustainable fitness habits."
+
+- Outcome: readers click through to the blog article on sustainable fitness [inferred]
+- Why: drive traffic to the new article [assumed: confirm]
+- Audience: busy adults aged 25 to 45 who have tried and abandoned workout plans [assumed]
+- Definition of done: one post under 280 characters; one concrete habit; one link; no medical claims
+- Priorities: 1. accuracy (no health claims) 2. click-through 3. brevity
+- Non-goals: a thread, hashtags spam, product promotion
+- Open question: which platform? Default: LinkedIn.

@@ -1,0 +1,63 @@
+---
+name: intent-to-routing
+description: Design an intent taxonomy and routing table for a chatbot, support flow, agent or app, defining each user intent, its signals and examples, the workflow, tools and guardrails it routes to, confidence thresholds, and the fallback and clarification behaviour; or classify a single incoming request against such a taxonomy. Use when building intent classification, triage, request routing, a support bot, a multi-agent dispatcher or a tool selector.
+license: MIT
+metadata:
+  author: ofcskn
+  group: intent
+  version: "1.0.0"
+---
+
+# Intent to routing
+
+In applications, an intent is the category of what a user wants to do, such as requesting a refund, asking a policy question, troubleshooting an error or comparing options. Identifying the intent first lets the system pick the right workflow, tools and guardrails. This skill designs the taxonomy and the routing, or classifies one request against an existing taxonomy.
+
+## Mode A: design a taxonomy
+
+1. **Start from real requests.** Collect a sample of actual user messages, not imagined ones. Group them by what the user wants to achieve, not by topic or keyword.
+2. **Define each intent by its outcome.** Write "the user wants their money back", not "messages mentioning refund". Intents must not overlap: if one message could fairly belong to two intents, merge them or sharpen the definitions.
+3. **Keep the taxonomy shallow and balanced.** Begin with 5 to 15 top-level intents. Split an intent only when the routes for its parts differ.
+4. **Specify each intent completely:** a definition, inclusion and exclusion signals, 5 to 10 varied examples, near-miss examples that belong elsewhere, and the required slots (the order number, the product, the platform).
+5. **Route each intent** to its workflow, its tools, its guardrails (see `intent-to-guardrails`) and its owner (a bot, a human queue or an agent).
+6. **Design the uncertain path.**
+   - *Low confidence*: ask one question that splits the top two candidate intents.
+   - *Missing slot*: ask for that slot only.
+   - *Out of scope*: say so and hand off; never force the nearest intent.
+   - *Several intents in one message*: handle them in order, or confirm which one comes first.
+7. **Fix the confidence thresholds per intent.** High-risk routes (refunds, account changes, deletions) need higher confidence and confirmation.
+8. **Plan the evaluation.** Build a labelled test set that includes near misses and out-of-scope messages, and track per-intent precision and recall and the confusion pairs (see `intent-to-eval`).
+
+## Mode B: classify one request
+
+Return the top intents with confidence scores, the signals that support each one, the slots extracted, the slots missing, and the action: route, ask (give the exact question) or hand off. Do not route if the best candidate is below its threshold.
+
+## Output (Mode A)
+
+```markdown
+## Intent taxonomy: <system>
+
+| Intent | Definition (user outcome) | Include signals | Exclude / near-miss | Slots | Route → workflow / tools | Guardrails | Threshold |
+|--------|---------------------------|-----------------|---------------------|-------|--------------------------|------------|-----------|
+
+### Fallbacks
+- Low confidence: <question strategy>
+- Out of scope: <hand-off message and destination>
+- Multi-intent: <ordering rule>
+
+### Evaluation
+- Test set: <size, sources>, metrics: per-intent precision/recall, top confusion pairs
+```
+
+## Quality checks
+
+- Can two independent labellers agree on the intent of most sample messages?
+- Does every intent have near-miss examples?
+- Is "none of these" a valid result?
+- Do high-risk intents require confirmation before acting?
+
+## Anti-patterns
+
+- Intents defined by keywords ("contains 'cancel'").
+- A catch-all "other" intent that silently absorbs a quarter of the traffic.
+- Routing low-confidence messages to the most common intent.
+- A taxonomy that mirrors the organisation chart instead of what users want.

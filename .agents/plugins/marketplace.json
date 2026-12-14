@@ -1,0 +1,20 @@
+{
+  "name": "ofcskn-plugins",
+  "interface": {
+    "displayName": "ofcskn plugins"
+  },
+  "plugins": [
+    {
+      "name": "intent-kit",
+      "source": {
+        "source": "local",
+        "path": "./plugins/intent/intent-kit"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

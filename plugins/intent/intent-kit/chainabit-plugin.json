@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "plugin-intent-kit",
+  "name": "intent-kit",
+  "version": "1.0.0",
+  "description": "Intent engineering skills: turn the goal behind a request into a brief, evidence, a report, a prompt, a plan, an eval, guardrails, routing, a handoff, a decision, metrics, a spec, a review or content.",
+  "homepage": "https://github.com/ofcskn/plugins/tree/main/plugins/intent/intent-kit",
+  "categories": [
+    "intent",
+    "productivity"
+  ],
+  "permissions": {},
+  "components": {
+    "skills": [
+      "skills/intent-to-brief",
+      "skills/intent-to-content",
+      "skills/intent-to-decision",
+      "skills/intent-to-eval",
+      "skills/intent-to-evidence",
+      "skills/intent-to-guardrails",
+      "skills/intent-to-handoff",
+      "skills/intent-to-metrics",
+      "skills/intent-to-plan",
+      "skills/intent-to-prompt",
+      "skills/intent-to-report",
+      "skills/intent-to-review",
+      "skills/intent-to-routing",
+      "skills/intent-to-spec"
+    ]
+  }
+}

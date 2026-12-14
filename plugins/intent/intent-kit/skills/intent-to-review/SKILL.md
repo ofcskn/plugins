@@ -1,0 +1,68 @@
+---
+name: intent-to-review
+description: Review a finished output (document, code change, design, campaign, agent run or answer) against the intent it was meant to serve rather than against its own instructions, checking each success criterion, scope drift, constraint breaches, unsupported claims and what the reader still cannot do, with a verdict and prioritised fixes. Use when reviewing work, checking whether an agent's output solved the actual problem, doing QA, writing review comments or deciding whether something is ready to ship.
+license: MIT
+metadata:
+  author: ofcskn
+  group: intent
+  version: "1.0.0"
+---
+
+# Intent to review
+
+Work can follow every instruction and still miss the point. This skill reviews an output against the intent behind it: whether it achieves the outcome for the audience, within the constraints, without drift.
+
+## Start from the intent
+
+Recover the intent brief (see `intent-to-brief`). If none was written, reconstruct it from the original request and mark the reconstructed fields as inferred. Review against the intent, not against the author's own summary of what they did.
+
+## Procedure
+
+1. **Read the output cold, as the audience.** Note what the audience can do after reading or using it, and what they still cannot do.
+2. **Check each success criterion.** Mark each one met, partly met or unmet, and cite the evidence in the output (a location, a line, a section) for every mark.
+3. **Check the constraints and non-goals.** Look for scope drift: added platforms, channels or features, a different audience, a changed format or length. Treat drift as a finding even when the addition seems useful.
+4. **Check the claims.** Verify that each factual claim is supported by evidence the output cites or that you can check. Flag fabricated, unsupported or over-precise claims.
+5. **Check the priority order.** Where the output traded one goal against another, confirm that it followed the stated ranking.
+6. **Look for silent failures.** These include steps reported as done that were not done, skipped checks, errors swallowed, and "it works" without proof.
+7. **Classify each finding by severity:**
+   - *Blocker*: the intent is not achieved, a constraint or gate is breached, or a claim is fabricated.
+   - *Major*: a success criterion is only partly met, there is material drift, or a claim is unsupported.
+   - *Minor*: clarity, polish or a small inaccuracy.
+8. **Give a fix for every finding.** Each fix is specific enough to apply. Put the fixes in priority order.
+9. **Return a verdict:** `ship`, `ship after fixes` or `rework`, with a one-line reason tied to the intent.
+
+## Output
+
+```markdown
+## Review: <output> against <intent outcome>
+
+**Verdict:** ship | ship after fixes | rework: <reason tied to the intent>
+
+### Success criteria
+| Criterion | Status | Evidence in output |
+
+### Findings
+| # | Severity | Finding | Location | Fix |
+|---|----------|---------|----------|-----|
+
+### Scope and constraints
+- Drift: ...
+- Breaches: ...
+
+### What the audience still cannot do
+- ...
+```
+
+## Quality checks
+
+- Is every "met" backed by a location in the output?
+- Is drift reported even where it looks helpful?
+- Do blockers map to the intent, not to the reviewer's taste?
+- Is the verdict consistent with the findings?
+
+## Anti-patterns
+
+- Reviewing style while the output misses the outcome.
+- Taking the author's own report of what they did as evidence.
+- A list of nits with no verdict.
+- Rewriting the work instead of reviewing it, unless rewriting was asked for.

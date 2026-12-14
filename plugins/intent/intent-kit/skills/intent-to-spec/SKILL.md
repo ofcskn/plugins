@@ -1,0 +1,81 @@
+---
+name: intent-to-spec
+description: Turn an intent into a product or technical specification covering the problem and who has it, the user-visible behaviour, requirements traced to success criteria, acceptance tests, edge cases, non-functional constraints, explicit non-goals and open decisions, ready for an engineer or coding agent to build from. Use when writing a feature spec, PRD, RFC, technical design or implementation issue, or when a coding request names a solution without the problem it solves.
+license: MIT
+metadata:
+  author: ofcskn
+  group: intent
+  version: "1.0.0"
+---
+
+# Intent to spec
+
+A specification says what must be true when a feature is finished and why. It leaves the implementation open unless the implementation is itself a constraint. This skill traces every requirement back to the intent, so that nothing is built without a reason and nothing the intent needs is missing.
+
+## Start from the intent
+
+If no intent brief exists, write one first (see `intent-to-brief`). When the request names a solution ("add a cache"), recover the problem behind it ("p95 page load is 3 s; the target is under 1 s"). The solution then becomes one option among several, not the requirement.
+
+## Procedure
+
+1. **Describe the problem.** Say who is affected, what happens today, how often and at what cost. Use evidence where it exists (see `intent-to-evidence`).
+2. **Describe the behaviour from the user's side.** Write what the user can do afterwards and what they see, including the error and empty states.
+3. **Write each requirement as testable and traced.** Each requirement gets an ID, a "must", "should" or "may" label, and a link to the success criterion it serves. Drop any requirement that traces to nothing.
+4. **Write acceptance tests.** Write Given/When/Then cases for each must-requirement, including failure paths.
+5. **List the edge cases.** Cover empty input, very large input, concurrency, partial failure, retries, permissions, localisation, accessibility and migration of existing data.
+6. **State the non-functional constraints**, each with a number: performance, security and privacy, reliability, compatibility, cost and observability.
+7. **Name the non-goals**, as things a builder might reasonably add but must not.
+8. **Constrain the design only where necessary.** Required interfaces, data contracts, dependencies to avoid and patterns to follow belong in the spec. Leave the remaining design choices to the builder.
+9. **List the open decisions**, each with options, a recommended default and the person who decides.
+10. **Plan the rollout and verification.** Cover feature flags, migration, monitoring, the rollback path and how success is confirmed in production (see `intent-to-metrics`).
+
+## Output
+
+```markdown
+# Spec: <feature>
+
+**Problem:** <who, what happens today, evidence>
+**Outcome:** <intent outcome> · **Success criteria:** <numbered>
+
+## Behaviour
+<user-visible flow, including error and empty states>
+
+## Requirements
+| ID | Requirement | Level | Serves criterion |
+|----|-------------|-------|------------------|
+
+## Acceptance tests
+- R1: Given … When … Then …
+
+## Edge cases
+- ...
+
+## Non-functional
+- Performance: … · Security/privacy: … · Reliability: … · Observability: …
+
+## Design constraints
+- ...
+
+## Non-goals
+- ...
+
+## Open decisions
+| Decision | Options | Default | Decider |
+
+## Rollout and verification
+- ...
+```
+
+## Quality checks
+
+- Does every requirement trace to a success criterion, and every criterion to at least one requirement?
+- Does every must-requirement have an acceptance test, including a failure path?
+- Is every non-functional constraint expressed as a number?
+- Could a coding agent implement the spec without asking what "done" means?
+
+## Anti-patterns
+
+- A spec that is an implementation plan in disguise.
+- Requirements such as "fast", "secure" or "user-friendly" without numbers.
+- Handling only the happy path.
+- Open questions hidden in the prose instead of listed with their deciders.
