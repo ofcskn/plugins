@@ -1,7 +1,7 @@
 {
   "name": "intent-kit",
-  "version": "1.0.0",
-  "description": "Intent engineering skills: turn the goal behind a request into a brief, evidence, a report, a prompt, a plan, an eval, guardrails, routing, a handoff, a decision, metrics, a spec, a review or content.",
+  "version": "1.1.0",
+  "description": "Intent engineering skills: turn the goal behind a request into a brief, evidence, a report, a prompt, a plan, an eval, guardrails, routing, a handoff, a decision, metrics, a spec, a review or content, and simulate an idea or build a loop as Mermaid diagrams.",
   "author": {
     "name": "ofcskn",
     "url": "https://github.com/ofcskn"
@@ -15,13 +15,16 @@
     "prompt-engineering",
     "agent-skills",
     "evaluation",
-    "reporting"
+    "reporting",
+    "mermaid",
+    "diagrams",
+    "loops"
   ],
   "skills": "./skills/",
   "interface": {
     "displayName": "Intent Kit",
     "shortDescription": "Turn the goal behind a request into the right artefact",
-    "longDescription": "Intent engineering skills: turn the goal behind a request into a brief, evidence, a report, a prompt, a plan, an eval, guardrails, routing, a handoff, a decision, metrics, a spec, a review or content. Each skill starts from an explicit intent brief (outcome, why, audience, definition of done, constraints, ranked priorities, non-goals).",
+    "longDescription": "Intent engineering skills: turn the goal behind a request into a brief, evidence, a report, a prompt, a plan, an eval, guardrails, routing, a handoff, a decision, metrics, a spec, a review or content, and simulate an idea or build a loop as Mermaid diagrams. Each skill starts from an explicit intent brief (outcome, why, audience, definition of done, constraints, ranked priorities, non-goals).",
     "developerName": "ofcskn",
     "websiteURL": "https://github.com/ofcskn/plugins",
     "category": "Productivity",

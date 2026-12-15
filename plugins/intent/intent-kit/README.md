@@ -20,8 +20,22 @@ Start with `intent-to-brief`. It writes the intent brief that every other skill 
 | `intent-to-spec` | A traced, testable product or technical specification |
 | `intent-to-review` | A review against the intent, with a verdict and fixes |
 | `intent-to-content` | Content built around reader, job, channel and proof |
+| `intent-to-mermaid` | Mermaid diagrams of an idea in the type that fits the question, walked through with a happy, failure and edge path |
+| `intent-to-loop` | A loop contract drawn as a Mermaid flowchart with a done test, limits and exits, dry-run and checked |
 
-A typical chain: `intent-to-brief` → `intent-to-evidence` → `intent-to-report` → `intent-to-review`.
+A typical chain: `intent-to-brief` → `intent-to-evidence` → `intent-to-report` → `intent-to-review`. To test an idea before building it: `intent-to-brief` → `intent-to-mermaid` → `intent-to-loop`.
+
+## Scripts and hook
+
+The two diagram skills ship offline helper scripts inside their own folders. They need Node.js 18 or later, read only the file you name, write nothing and make no network call.
+
+| Script | Use |
+|--------|-----|
+| `skills/intent-to-mermaid/scripts/mermaid-lint.mjs <file>` | Lints a diagram or the Mermaid fences of a Markdown file |
+| `skills/intent-to-loop/scripts/loop-skeleton.mjs --pattern <id> --intent "<text>"` | Prints a loop for one of six patterns |
+| `skills/intent-to-loop/scripts/loop-check.mjs <file>` | Checks that a loop has a cycle, an exit and a limit on every route |
+
+On Claude Code the plugin also registers a `PostToolUse` hook (`hooks/hooks.json`). After Write, Edit or MultiEdit it lints Mermaid in the written `.mmd`, `.mermaid` or Markdown file, and checks diagrams marked `%% intent-loop` as loops. It is read-only, never blocks a tool call and prints nothing when there is nothing to report. Other hosts do not run it (`agy plugin validate` lists `hooks/hooks.json` as not loaded; that is expected). Run the scripts by hand there. Chainabit grants a plugin no shell authority, so the scripts run only when your local tool policy allows the command.
 
 Quick install in Claude Code:
 

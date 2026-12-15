@@ -1,0 +1,17 @@
+{
+  "description": "Lints Mermaid diagrams and intent loops in files Claude writes or edits. Read-only; silent when there is nothing to report.",
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/mermaid-lint-hook.mjs\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
