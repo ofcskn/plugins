@@ -73,6 +73,10 @@ The skills in this plugin work together. When a step needs one, use it; if it is
 - <how the metric could be moved without the outcome> → <countermeasure>
 ```
 
+## Example
+
+A filled example of the template above, for an invented subject, is in [references/example.md](references/example.md).
+
 ## Quality checks
 
 - Is there exactly one primary metric?
