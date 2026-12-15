@@ -5,7 +5,7 @@ license: MIT
 metadata:
   author: ofcskn
   group: intent
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # Intent to decision
@@ -77,6 +77,38 @@ The skills in this plugin work together. When a step needs one, use it; if it is
 **Cruxes:** <fact that would change it>
 **Risks and mitigations:** ...
 **Review:** <date or trigger; signal that it was wrong>
+```
+
+## Example
+
+A filled instance of the template, for an invented subject.
+
+```markdown
+## Decision: How should the Brindle Library catalogue app handle nightly search reindexing?
+
+**Decider:** catalogue maintainer · **By:** 2027-01-15 · **Reversibility:** two-way
+**Intent:** Keep search results no more than 24 hours stale, because volunteers cite the catalogue at the lending desk and stale entries cause wrong answers.
+
+### Criteria
+| Criterion | Weight | From priority |
+|-----------|--------|---------------|
+| Freshness of results | 50% | 1 |
+| Maintenance effort | 30% | 2 |
+| Hosting cost | 20% | 3 |
+**Must pass:** no downtime during opening hours.
+
+### Options
+| Option | Passes constraints? | Freshness | Maintenance | Cost | Weighted | Key evidence |
+|--------|---------------------|-----------|-------------|------|----------|--------------|
+| Do nothing (manual reindex when someone remembers) | yes | 1 | 5 | 5 | 3.0 | Last three reindexes were 9, 14 and 31 days apart (assumption: pattern continues) |
+| Scheduled nightly full reindex | yes | 4 | 4 | 4 | 4.0 | Full reindex of 12,000 records took 6 minutes in a trial run |
+| Incremental reindex on every edit | yes | 5 | 2 | 3 | 3.7 | Needs an edit hook; none exists today |
+
+### Recommendation
+Scheduled nightly full reindex, confidence medium.
+**Cruxes:** if the catalogue grows past about 200,000 records, a full reindex may no longer fit overnight; incremental would then win.
+**Risks and mitigations:** a failed run goes unnoticed; log the run time and flag any run older than 36 hours.
+**Review:** 2027-07-15, or sooner if a reindex exceeds 60 minutes; wrong if staleness complaints continue.
 ```
 
 ## Quality checks

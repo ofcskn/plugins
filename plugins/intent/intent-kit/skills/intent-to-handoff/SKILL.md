@@ -5,7 +5,7 @@ license: MIT
 metadata:
   author: ofcskn
   group: intent
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # Intent to handoff
@@ -72,6 +72,30 @@ The skills in this plugin work together. When a step needs one, use it; if it is
 
 **Deliverable:** <format, location, detail; mark uncertainty; include evidence>
 **Stop and report if:** <conditions>
+```
+
+## Example
+
+A filled instance of the template, for an invented subject.
+
+```markdown
+## Handoff: Fix the failing date parser in the Brindle newsletter tool
+
+**Goal:** the newsletter tool parses every date format in `tests/dates.txt` because the March issue must go out with correct event dates.
+**Done when:**
+1. `npm test` passes with no skipped tests.
+2. The dates `03/04/2027` and `4 March 2027` both parse to 2027-03-04.
+3. The changed files and the test output are listed in the report.
+
+**Already known:** the failure began after the parser module was split (see the commit "split date helpers"); only day-first formats fail.
+**Ruled out:** upgrading the date library, because the same failure reproduced on the previous version.
+**Where to look:** `src/dates/parse.js`, `tests/dates.txt`, the maintainer for format questions.
+
+**In scope:** `src/dates/` and its tests · **Out of scope:** layout and email sending · **Do not touch:** `src/send/`
+**You may:** edit files in scope and run the test suite · **Ask before:** adding a dependency · **Never:** send a newsletter or change the mailing list
+
+**Deliverable:** a short report in the pull request description: cause, fix, evidence (test output); mark any guess as a guess.
+**Stop and report if:** the fix needs a change outside `src/dates/`, or a test fails for a reason unrelated to dates.
 ```
 
 ## Quality checks
