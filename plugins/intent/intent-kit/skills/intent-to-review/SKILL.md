@@ -5,7 +5,7 @@ license: MIT
 metadata:
   author: ofcskn
   group: intent
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # Intent to review
@@ -76,6 +76,36 @@ The skills in this plugin work together. When a step needs one, use it; if it is
 
 ### What the audience still cannot do
 - ...
+```
+
+## Example
+
+A filled instance of the template, for an invented subject.
+
+```markdown
+## Review: Moth Lane volunteer rota announcement against "get 12 volunteers signed up for the May clean-up"
+
+**Verdict:** ship after fixes: the announcement is clear but gives volunteers no way to sign up.
+
+### Success criteria
+| Criterion | Status | Evidence in output |
+|-----------|--------|--------------------|
+| A volunteer can see the date, time and place | met | first paragraph: Saturday 10 May, 09:00, Moth Lane car park |
+| A volunteer can sign up in one step | not met | no link or contact is given |
+| It fits a 150-word notice board slot | met | 138 words |
+
+### Findings
+| # | Severity | Finding | Location | Fix |
+|---|----------|---------|----------|-----|
+| 1 | Blocker | No sign-up route, so the 12-volunteer outcome cannot be reached | last paragraph | Add the sign-up sheet location or a contact line |
+| 2 | Minor | "Bring suitable kit" does not say what to bring | paragraph 2 | List gloves and sturdy shoes |
+
+### Scope and constraints
+- Drift: a paragraph on a June bake sale, which the intent did not ask for. Remove it.
+- Breaches: none.
+
+### What the audience still cannot do
+- Register, or learn whether children may take part.
 ```
 
 ## Quality checks

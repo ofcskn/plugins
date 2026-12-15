@@ -5,7 +5,7 @@ license: MIT
 metadata:
   author: ofcskn
   group: intent
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # Intent to evidence
@@ -77,6 +77,33 @@ The skills in this plugin work together. When a step needs one, use it; if it is
 
 ### Refusals and caveats
 - <what was not concluded, and why>
+```
+
+## Example
+
+A filled instance of the template, for an invented subject.
+
+```markdown
+## Evidence ledger: Decide whether the Fennel Row library should extend Saturday opening hours
+
+| # | Question | Need | Finding | Source (class) | Window / unit | Confidence | Relevance | Independent? |
+|---|----------|------|---------|----------------|---------------|------------|-----------|--------------|
+| Q1 | How many visitors entered on Saturdays? | must | mean 212 per Saturday, 38% of them between 15:00 and 17:00 | door counter export (first-party) | 2027-01-02..2027-03-27, visitors per day | high | direct | no |
+| Q2 | Did Saturday visitors ask for later hours? | must | 41 of 160 survey replies (26%) asked for later hours | visitor survey, paper forms (first-party) | 2027-02-01..28, replies | medium | direct | yes |
+| Q3 | What does one extra Saturday hour cost? | must | not found | n/a | n/a | n/a | n/a | n/a |
+
+### Coverage
+- Answered: Q1
+- Partially answered: Q2 (direction known; 160 replies are self-selected, so magnitude is unknown)
+- Unanswered: Q3: needs the staffing and heating cost per hour from the council budget sheet
+
+### Provenance
+- door counter export: read from the shared drive on 2027-04-02, no transformation; weeks with a counter fault (2027-02-13) excluded.
+- visitor survey: 160 forms transcribed by hand on 2027-03-01; duplicate forms removed.
+
+### Refusals and caveats
+- No recommendation on extending hours: Q3 is a must question with no evidence.
+- A blog post claiming longer hours raise footfall was not used: it describes other towns, outside the intent's scope.
 ```
 
 ## Quality checks
