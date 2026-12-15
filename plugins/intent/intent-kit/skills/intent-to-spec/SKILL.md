@@ -93,6 +93,10 @@ The skills in this plugin work together. When a step needs one, use it; if it is
 - ...
 ```
 
+## Example
+
+A filled example of the template above, for an invented subject, is in [references/example.md](references/example.md).
+
 ## Quality checks
 
 - Does every requirement trace to a success criterion, and every criterion to at least one requirement?
