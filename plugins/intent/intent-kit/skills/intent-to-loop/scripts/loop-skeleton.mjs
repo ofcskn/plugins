@@ -4,6 +4,29 @@
 //        node loop-skeleton.mjs --list
 import { fileURLToPath } from 'node:url';
 
+const HELP = `Usage:
+  loop-skeleton.mjs --pattern <id> --intent "<text>" [--max N] [--patience N]
+  loop-skeleton.mjs --list | --help
+
+Prints a Mermaid loop for one of six patterns: a start node, one step, a done test, a progress check,
+one limit decision that every continuing route passes through, and a terminal for each way to stop.
+Offline, writes nothing to disk. The intent text is reduced to plain characters so it cannot break the diagram.
+
+Options:
+  --pattern ID    refine, build-test-fix, research, experiment, monitor or agent (see --list).
+  --intent TEXT   The intent, shown in the start node (60 characters at most are kept).
+  --max N         Round, step or run limit written into the limit decision: 1 to 100, default 5.
+  --patience N    Rounds without progress before the loop stops and escalates: 1 to 10, default 2.
+  --list          Show the patterns.
+
+Output: the diagram on stdout; errors on stderr.
+Exit codes: 0 ok, 2 usage error (unknown pattern, option or value out of range).
+
+Examples:
+  node scripts/loop-skeleton.mjs --list
+  node scripts/loop-skeleton.mjs --pattern refine --intent "Draft a launch brief" --max 4 > loop.mmd
+`;
+
 const HEADER = (title, desc) => [
   '%% intent-loop',
   'flowchart TD',
@@ -134,10 +157,11 @@ function parse(argv) {
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === '--list') options.list = true;
+    else if (arg === '--help' || arg === '-h') options.help = true;
     else if (['--pattern', '--intent', '--max', '--patience'].includes(arg)) {
       if (i + 1 >= argv.length) throw new Error(`${arg} needs a value`);
       options[arg.slice(2)] = argv[i += 1];
-    } else throw new Error(`unknown argument "${arg}"`);
+    } else throw new Error(`unknown argument "${arg}". Run with --help for the options.`);
   }
   return options;
 }
@@ -145,12 +169,13 @@ function parse(argv) {
 function main(argv) {
   let options;
   try { options = parse(argv); } catch (error) { console.error(error.message); return 2; }
+  if (options.help) { process.stdout.write(HELP); return 0; }
   if (options.list) {
     for (const [id, { summary }] of Object.entries(PATTERNS)) console.log(`${id.padEnd(15)} ${summary}`);
     return 0;
   }
   if (!options.pattern) {
-    console.error('usage: loop-skeleton.mjs --pattern <id> --intent "<text>" [--max N] [--patience N]   |   --list');
+    console.error('Error: --pattern is required. Choose one of: ' + Object.keys(PATTERNS).join(', ') + '. Run with --help for usage.');
     return 2;
   }
   try {

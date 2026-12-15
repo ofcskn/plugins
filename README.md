@@ -89,9 +89,9 @@ These plugins start from intent: the goal behind a request (what must be true af
 
 | Plugin | Skills | What it does |
 |--------|--------|--------------|
-| [`intent-kit`](plugins/intent/intent-kit/README.md) | 16 | Turns an intent into the artefact the work needs. |
+| [`intent-kit`](plugins/intent/intent-kit/README.md) | 17 | Turns an intent into the work itself, with every risky step gated behind your approval. |
 
-**`intent-kit` skills.** Start with `intent-to-brief`; every other skill reads the brief it produces.
+**`intent-kit` skills.** Start with `intent-to-brief`; every other skill reads the brief it produces. The skills act: each one carries out its procedure with the agent's tools and reports what is done, what needs your approval and what is blocked. Reading, testing and writing files in the working directory happen without asking; publishing, sending, spending, deleting and anything that uses credentials wait for you. The skills also call each other, so that one skill does the work and another checks it.
 
 | Skill | Turns an intent into… | Use when |
 |-------|----------------------|----------|
@@ -109,6 +109,7 @@ These plugins start from intent: the goal behind a request (what must be true af
 | `intent-to-spec` | a traced, testable product or technical specification | feature specs, PRDs, RFCs, implementation issues |
 | `intent-to-review` | a review of an output against its intent, with a verdict and prioritised fixes | QA, code review, "did this solve the problem?" |
 | `intent-to-content` | content built around reader, job, channel and proof, in testable variants | posts, emails, landing copy, ads |
+| `intent-to-council` | a hard question put to a council of your own installed agents (Codex, Claude Code, Chainabit, Antigravity, Cursor), read-only, default model, medium effort; weighed, then acted on | high-stakes decisions, design reviews, second opinions |
 | `intent-to-mermaid` | Mermaid diagrams of an idea in the type that fits the question (flowchart, sequence, class, state, ER, journey, Gantt, mind map and more), walked through on a happy, a failure and an edge path | design reviews, process maps, data models, plans |
 | `intent-to-loop` | a loop contract (done test, progress measure, limits, stop conditions, escalation) drawn as a Mermaid flowchart with an exit for every cycle, dry-run and checked | refine, build-test-fix, research, experiment, monitoring and agent loops |
 
