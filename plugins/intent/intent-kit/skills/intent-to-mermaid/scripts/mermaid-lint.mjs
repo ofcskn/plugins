@@ -5,6 +5,28 @@ import { readFileSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 export const MAX_BYTES = 1024 * 1024;
+const MAX_REPORTED = 200;
+const HELP = `Usage:
+  mermaid-lint.mjs <file|-> [--json] [--strict]
+  mermaid-lint.mjs --self-test | --help
+
+Checks the structure of Mermaid diagrams and the documented syntax traps, offline. Reads only the file you
+name (or stdin with "-"), writes nothing, makes no network call. It does not replace a renderer.
+A .mmd file is one diagram; a Markdown file has each \`\`\`mermaid fence checked.
+
+Options:
+  --json       Machine-readable output: { file, errors, warnings, issues: [{ severity, line, message }] }.
+  --strict     Warnings also make the exit code 1.
+  --self-test  Run the built-in cases and exit.
+
+Output: findings on stdout as file:line: severity: message (or JSON); usage errors on stderr.
+At most ${MAX_REPORTED} findings are printed.
+Exit codes: 0 no errors, 1 errors found (or warnings with --strict), 2 usage error or unreadable file.
+
+Examples:
+  node scripts/mermaid-lint.mjs diagram.mmd
+  node scripts/mermaid-lint.mjs notes.md --json
+`;
 const TYPES = [
   'flowchart', 'graph', 'sequenceDiagram', 'classDiagram', 'stateDiagram-v2', 'stateDiagram', 'erDiagram',
   'journey', 'gantt', 'pie', 'quadrantChart', 'requirementDiagram', 'gitGraph', 'mindmap', 'timeline',
@@ -189,11 +211,15 @@ function selfTest() {
 }
 
 function main(argv) {
-  const args = argv.filter((a) => !a.startsWith('--'));
-  const flags = new Set(argv.filter((a) => a.startsWith('--')));
+  const args = argv.filter((a) => a === '-' || !a.startsWith('--'));
+  const flags = new Set(argv.filter((a) => a !== '-' && a.startsWith('--')));
+  if (flags.has('--help') || argv.includes('-h')) { process.stdout.write(HELP); return 0; }
+  const known = new Set(['--json', '--strict', '--self-test']);
+  const unknown = [...flags].filter((f) => !known.has(f));
+  if (unknown.length) { console.error(`Error: unknown option ${unknown.join(', ')}. Options: --json, --strict, --self-test, --help.`); return 2; }
   if (flags.has('--self-test')) return selfTest();
   if (args.length !== 1) {
-    console.error('usage: mermaid-lint.mjs <file|-> [--json] [--strict]   |   mermaid-lint.mjs --self-test');
+    console.error('Error: give exactly one file (or - for stdin). Run with --help for usage.');
     return 2;
   }
   const target = args[0];
@@ -208,9 +234,10 @@ function main(argv) {
   const issues = lintText(text, target);
   const errors = issues.filter((i) => i.severity === 'error').length;
   const warnings = issues.length - errors;
-  if (flags.has('--json')) console.log(JSON.stringify({ file: target, errors, warnings, issues }, null, 2));
+  if (flags.has('--json')) console.log(JSON.stringify({ file: target, errors, warnings, issues: issues.slice(0, MAX_REPORTED) }, null, 2));
   else {
-    for (const i of issues) console.log(`${target}:${i.line}: ${i.severity}: ${i.message}`);
+    for (const i of issues.slice(0, MAX_REPORTED)) console.log(`${target}:${i.line}: ${i.severity}: ${i.message}`);
+    if (issues.length > MAX_REPORTED) console.log(`... ${issues.length - MAX_REPORTED} more not shown`);
     console.log(issues.length ? `${errors} error(s), ${warnings} warning(s)` : 'no problems found');
   }
   return errors || (flags.has('--strict') && warnings) ? 1 : 0;

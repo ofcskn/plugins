@@ -7,6 +7,28 @@ import { fileURLToPath } from 'node:url';
 import { PATTERNS, skeleton } from './loop-skeleton.mjs';
 
 export const MAX_BYTES = 1024 * 1024;
+const HELP = `Usage:
+  loop-check.mjs <file|-> [--json] [--strict] [--all]
+  loop-check.mjs --self-test | --help
+
+Checks that a Mermaid flowchart is a well-formed loop, offline: there is a cycle, every cycle can exit,
+every route around a cycle passes a limit decision, and success, stall and escalation paths exist.
+Reads only the file you name (or stdin with "-"), writes nothing, makes no network call.
+By default it checks diagrams marked "%% intent-loop"; if none is marked, every flowchart.
+
+Options:
+  --all        Check every flowchart, marked or not.
+  --json       Machine-readable output: { file, errors, warnings, issues: [{ severity, line, message }] }.
+  --strict     Warnings also make the exit code 1.
+  --self-test  Run the built-in cases and exit.
+
+Output: findings on stdout as file:line: severity: message (or JSON); usage errors on stderr.
+Exit codes: 0 no errors, 1 errors found (or warnings with --strict), 2 usage error or unreadable file.
+
+Examples:
+  node scripts/loop-check.mjs my-loop.mmd
+  node scripts/loop-check.mjs plan.md --all --json
+`;
 const MARKER = /^\s*%%\s*intent-loop\b/m;
 const LIMIT = /\b(limit|max(?:imum)?|budget|time ?out|reached|spent|exhausted|retired)\b/i;
 const SUCCESS = /\b(done|success|succeeded|met|passed?|pass(?:es)?|accepted?|complete[d]?|answered|achieved|target|retired)\b/i;
@@ -199,10 +221,14 @@ function selfTest() {
 }
 
 function main(argv) {
-  const args = argv.filter((a) => !a.startsWith('--'));
-  const flags = new Set(argv.filter((a) => a.startsWith('--')));
+  const args = argv.filter((a) => a === '-' || !a.startsWith('--'));
+  const flags = new Set(argv.filter((a) => a !== '-' && a.startsWith('--')));
+  if (flags.has('--help') || argv.includes('-h')) { process.stdout.write(HELP); return 0; }
+  const known = new Set(['--json', '--strict', '--all', '--self-test']);
+  const unknown = [...flags].filter((f) => !known.has(f));
+  if (unknown.length) { console.error(`Error: unknown option ${unknown.join(', ')}. Options: --json, --strict, --all, --self-test, --help.`); return 2; }
   if (flags.has('--self-test')) return selfTest();
-  if (args.length !== 1) { console.error('usage: loop-check.mjs <file|-> [--json] [--strict] [--all]   |   loop-check.mjs --self-test'); return 2; }
+  if (args.length !== 1) { console.error('Error: give exactly one file (or - for stdin). Run with --help for usage.'); return 2; }
   const target = args[0];
   let text;
   try {
@@ -217,7 +243,8 @@ function main(argv) {
   const warnings = issues.length - errors;
   if (flags.has('--json')) console.log(JSON.stringify({ file: target, errors, warnings, issues }, null, 2));
   else {
-    for (const i of issues) console.log(`${target}:${i.line}: ${i.severity}: ${i.message}`);
+    for (const i of issues.slice(0, 200)) console.log(`${target}:${i.line}: ${i.severity}: ${i.message}`);
+    if (issues.length > 200) console.log(`... ${issues.length - 200} more not shown`);
     console.log(issues.length ? `${errors} error(s), ${warnings} warning(s)` : 'loop looks sound: it has a cycle, an exit, a limit on every route, and stall and escalation paths');
   }
   return errors || (flags.has('--strict') && warnings) ? 1 : 0;
