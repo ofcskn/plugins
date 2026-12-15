@@ -89,7 +89,7 @@ These plugins start from intent: the goal behind a request (what must be true af
 
 | Plugin | Skills | What it does |
 |--------|--------|--------------|
-| [`intent-kit`](plugins/intent/intent-kit/README.md) | 14 | Turns an intent into the artefact the work needs. |
+| [`intent-kit`](plugins/intent/intent-kit/README.md) | 16 | Turns an intent into the artefact the work needs. |
 
 **`intent-kit` skills.** Start with `intent-to-brief`; every other skill reads the brief it produces.
 
@@ -109,6 +109,8 @@ These plugins start from intent: the goal behind a request (what must be true af
 | `intent-to-spec` | a traced, testable product or technical specification | feature specs, PRDs, RFCs, implementation issues |
 | `intent-to-review` | a review of an output against its intent, with a verdict and prioritised fixes | QA, code review, "did this solve the problem?" |
 | `intent-to-content` | content built around reader, job, channel and proof, in testable variants | posts, emails, landing copy, ads |
+| `intent-to-mermaid` | Mermaid diagrams of an idea in the type that fits the question (flowchart, sequence, class, state, ER, journey, Gantt, mind map and more), walked through on a happy, a failure and an edge path | design reviews, process maps, data models, plans |
+| `intent-to-loop` | a loop contract (done test, progress measure, limits, stop conditions, escalation) drawn as a Mermaid flowchart with an exit for every cycle, dry-run and checked | refine, build-test-fix, research, experiment, monitoring and agent loops |
 
 ## The intent principle
 
@@ -290,8 +292,12 @@ Hosts use **progressive disclosure**. At start-up they read only each skill's `n
 │           ├── .antigravity-plugin/plugin.json
 │           ├── chainabit-plugin.json
 │           ├── assets/logo.svg
+│           ├── hooks/hooks.json             optional, Claude Code only
 │           ├── README.md
-│           └── skills/<skill>/SKILL.md
+│           └── skills/<skill>/
+│               ├── SKILL.md
+│               ├── references/          optional, loaded on demand
+│               └── scripts/             optional, offline helpers
 ├── scripts/
 │   ├── validate.mjs                     checks skills, manifests and marketplaces
 │   └── install-skills.mjs               copies skills into an Agent Skills folder
