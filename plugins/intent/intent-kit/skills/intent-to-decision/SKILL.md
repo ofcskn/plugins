@@ -102,7 +102,7 @@ A filled instance of the template, for an invented subject.
 |--------|---------------------|-----------|-------------|------|----------|--------------|
 | Do nothing (manual reindex when someone remembers) | yes | 1 | 5 | 5 | 3.0 | Last three reindexes were 9, 14 and 31 days apart (assumption: pattern continues) |
 | Scheduled nightly full reindex | yes | 4 | 4 | 4 | 4.0 | Full reindex of 12,000 records took 6 minutes in a trial run |
-| Incremental reindex on every edit | yes | 5 | 2 | 3 | 3.6 | Needs an edit hook; none exists today |
+| Incremental reindex on every edit | yes | 5 | 2 | 3 | 3.7 | Needs an edit hook; none exists today |
 
 ### Recommendation
 Scheduled nightly full reindex, confidence medium.
