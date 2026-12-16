@@ -93,6 +93,10 @@ The skills in this plugin work together. When a step needs one, use it; if it is
 - It uses no shell, passes no model name, starts every member with no write access, scans the packet, caps output, kills members that exceed the timeout and reports why a member failed. It does not read your repository or conversation.
 - The member settings and the packet and synthesis templates are in [references/council-protocol.md](references/council-protocol.md).
 
+## Example
+
+A filled example of the template above, for an invented subject, is in [references/example.md](references/example.md).
+
 ## Quality checks
 
 - Did the user confirm the exact members for this exact packet before anything was sent?
