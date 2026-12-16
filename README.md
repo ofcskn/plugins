@@ -20,7 +20,7 @@ $ intent --why --who --done
 
 ## Quick start (30 seconds)
 
-Pick your host. Each block installs the same skills.
+Pick your host. Each block installs `intent-kit`; see the [catalogue](#catalogue) for the other plugins.
 
 **Chainabit**
 
@@ -59,7 +59,7 @@ Details, updates and other install paths are under [Install](#install).
 
 ## About
 
-A small, open plugin hub. Plugins are plain Markdown and JSON, with no runtime to install and no network access, and each one is checked against the Agent Skills specification. Anyone can propose a skill through an issue; a maintainer reviews and merges every change. No runtime, no lock-in: skills you can read in a minute.
+A small, open plugin hub. Plugins are plain Markdown and JSON, with optional Node.js helper scripts whose network use each plugin README states, and each one is checked against the Agent Skills specification. Anyone can propose a skill through an issue; a maintainer reviews and merges every change. No runtime, no lock-in: skills you can read in a minute.
 
 | Host | How it loads the plugin |
 |------|-------------------------|
@@ -112,6 +112,19 @@ These plugins start from intent: the goal behind a request (what must be true af
 | `intent-to-council` | a hard question put to a council of your own installed agents (Codex, Claude Code, Chainabit, Antigravity, Cursor), read-only, default model, medium effort; weighed, then acted on | high-stakes decisions, design reviews, second opinions |
 | `intent-to-mermaid` | Mermaid diagrams of an idea in the type that fits the question (flowchart, sequence, class, state, ER, journey, Gantt, mind map and more), walked through on a happy, a failure and an edge path | design reviews, process maps, data models, plans |
 | `intent-to-loop` | a loop contract (done test, progress measure, limits, stop conditions, escalation) drawn as a Mermaid flowchart with an exit for every cycle, dry-run and checked | refine, build-test-fix, research, experiment, monitoring and agent loops |
+
+### Git
+
+| Plugin | Skills | What it does |
+|--------|--------|--------------|
+| [`git-kit`](plugins/git/git-kit/README.md) | 2 | Brings a repository's git operations to standard and runs the issue, branch and pull request flow. |
+
+| Skill | Turns an intent into… | Use when |
+|-------|----------------------|----------|
+| `git-standardize` | an audited and repaired repository: branching model, community files, checks, hooks, and GitHub settings behind approval | setting up, cleaning up or publishing a repository |
+| `git-flow` | one merged change on an `<app>/<app>-<issue>-<description>` branch | starting work, opening or merging a pull request, tidying branches |
+
+Install it like `intent-kit` below, with `git-kit` in its place (`plugins/git/git-kit`).
 
 ## The intent principle
 

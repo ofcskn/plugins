@@ -1,0 +1,46 @@
+name: pr-checks
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+  merge_group:
+permissions:
+  contents: read
+jobs:
+  pr-checks:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Branch name and linked issue
+        env:
+          APPS: '{{APPS}}'
+          MODEL: '{{MODEL}}'
+          HEAD_REF: ${{ github.head_ref }}
+          BASE_REF: ${{ github.base_ref }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          AUTHOR_TYPE: ${{ github.event.pull_request.user.type }}
+          SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+        run: |
+          set -eu
+          # Bots (Dependabot, Renovate) follow their own naming.
+          if [ "$AUTHOR_TYPE" = "Bot" ]; then echo "Bot pull request: skipped."; exit 0; fi
+          if [ "$SAME_REPO" = "true" ]; then
+            case "$HEAD_REF" in release-please--*) echo "Release pull request: skipped."; exit 0 ;; esac
+            case "$MODEL:$HEAD_REF" in gitlab-flow:dev|gitflow:dev|gitflow:release/*) echo "Promotion: skipped."; exit 0 ;; esac
+            pattern="^($APPS)/($APPS)-([0-9]+)-[a-z0-9]+(-[a-z0-9]+)*$"
+            if ! [[ "$HEAD_REF" =~ $pattern ]] || [ "${BASH_REMATCH[1]}" != "${BASH_REMATCH[2]}" ]; then
+              echo "::error::Branch '$HEAD_REF' must match <app>/<app>-<issue>-<description> with app in: $APPS"
+              exit 1
+            fi
+            number="${BASH_REMATCH[3]}"
+            if [[ "$MODEL" =~ ^(gitlab-flow|gitflow)$ ]] && [ "$BASE_REF" = "main" ] && [[ "$HEAD_REF" != *-hotfix* ]]; then
+              echo "::error::Pull requests into main come from dev or from a hotfix branch."
+              exit 1
+            fi
+          else
+            number='[0-9]+'
+          fi
+          # A fork may use any branch name, but still links an issue.
+          if ! printf '%s' "$PR_BODY" | grep -Eiq "(closes|fixes|resolves) #$number([^0-9]|$)"; then
+            echo "::error::The description must contain 'Closes #<issue>' matching the branch."
+            exit 1
+          fi

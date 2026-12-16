@@ -1,0 +1,21 @@
+name: stale
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+permissions:
+  issues: write
+  pull-requests: write
+jobs:
+  stale:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: {{pin:actions/stale@v11}}
+        with:
+          days-before-stale: 45
+          days-before-close: 14
+          exempt-issue-labels: 'priority:p0,priority:p1,agent:ready,good first issue'
+          exempt-pr-labels: 'priority:p0,priority:p1,hold'
+          exempt-draft-pr: true
+          stale-issue-message: No activity for 45 days. This closes in 14 days unless it is updated.
+          stale-pr-message: No activity for 45 days. This closes in 14 days unless it is updated.

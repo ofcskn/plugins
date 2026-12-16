@@ -1,0 +1,20 @@
+name: labels
+on:
+  push:
+    branches: ['{{DEFAULT_BRANCH}}']
+    paths: [.github/labels.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: {{pin:actions/checkout@v7}}
+        with:
+          persist-credentials: false
+      - uses: {{pin:crazy-max/ghaction-github-labeler@v7}}
+        with:
+          files: .github/labels.yml
+          skip-delete: true

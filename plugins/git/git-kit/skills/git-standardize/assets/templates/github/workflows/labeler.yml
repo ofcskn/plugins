@@ -1,0 +1,16 @@
+# Public repositories block pull_request_target until an Actions policy allows this workflow
+# (Settings > Actions > Policies). Without that, every run ends in startup_failure.
+name: labeler
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write # creates area labels that do not exist yet
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    steps:
+      # pull_request_target has write access: never check out or run pull request code here.
+      - uses: {{pin:actions/labeler@v7}}

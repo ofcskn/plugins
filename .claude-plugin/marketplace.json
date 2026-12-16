@@ -3,7 +3,7 @@
   "owner": { "name": "ofcskn", "url": "https://github.com/ofcskn" },
   "metadata": {
     "description": "ofcskn's agent plugins, grouped by theme. Every plugin is a set of portable Agent Skills.",
-    "version": "1.2.0"
+    "version": "1.3.0"
   },
   "plugins": [
     {
@@ -15,6 +15,18 @@
       "license": "MIT",
       "category": "intent",
       "tags": ["intent", "intent-engineering", "agent-skills", "mermaid", "diagrams", "loops", "council", "multi-agent"]
+    },
+    {
+      "name": "git-kit",
+      "source": "./plugins/git/git-kit",
+      "description": "Git operations to standard in one run: audit a repository, pick a branching model, add missing community files, checks and hooks, plan GitHub protection and security settings behind approval, and run the issue, branch, pull request and cleanup flow with <app>/<app>-<issue>-<description> branches.",
+      "version": "1.0.0",
+      "author": {
+        "name": "ofcskn"
+      },
+      "license": "MIT",
+      "category": "git",
+      "tags": ["git", "github", "branching", "releases", "agent-skills"]
     }
   ]
 }

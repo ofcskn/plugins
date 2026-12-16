@@ -1,0 +1,38 @@
+# Stale branch cleanup: lists agent and bot branches with no open pull request and no commit for
+# 14 days. It only reports, until the repository variable STALE_BRANCH_DELETE is set to 'true'.
+name: stale-branches
+on:
+  schedule:
+    - cron: '23 4 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: read
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Report or delete abandoned branches
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          DELETE: ${{ vars.STALE_BRANCH_DELETE }}
+          DAYS: '14'
+          PREFIXES: '^({{PREFIXES}})/'
+        run: |
+          set -eu
+          cutoff=$(date -u -d "$DAYS days ago" +%Y-%m-%dT%H:%M:%SZ)
+          gh api --paginate "repos/$REPO/branches" --jq '.[] | select(.protected | not) | [.name, .commit.sha] | @tsv' |
+          while IFS=$'\t' read -r branch sha; do
+            printf '%s' "$branch" | grep -Eq "$PREFIXES" || continue
+            open=$(gh pr list -R "$REPO" --head "$branch" --state open --json number --jq length)
+            [ "$open" = "0" ] || continue
+            date=$(gh api "repos/$REPO/commits/$sha" --jq .commit.committer.date)
+            [[ "$date" < "$cutoff" ]] || continue
+            if [ "$DELETE" = "true" ]; then
+              gh api -X DELETE "repos/$REPO/git/refs/heads/$branch"
+              echo "deleted $branch (restore: git push origin $sha:refs/heads/$branch)"
+            else
+              echo "stale $branch $sha $date"
+            fi
+          done
