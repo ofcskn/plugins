@@ -234,3 +234,19 @@ export function otherHooks(repo) {
   const active = existsSync(directory) ? readdirSync(directory).filter((name) => !name.endsWith('.sample')) : [];
   return active.length ? `hooks in .git/hooks (${active.join(', ')})` : null;
 }
+
+/** Why a branch cannot take a merge commit. ownRulesetId leaves out the ruleset being replaced. */
+export function mergeCommitBlockers(nwo, branch, ownRulesetId) {
+  const out = [];
+  const rules = ghGet(`repos/${nwo}/rules/branches/${branch}`);
+  for (const rule of rules.ok ? rules.data : []) {
+    if (ownRulesetId !== undefined && rule.ruleset_id === ownRulesetId) continue;
+    const source = `ruleset ${rule.ruleset_id}`;
+    const methods = rule.parameters?.allowed_merge_methods;
+    if (rule.type === 'required_linear_history') out.push(`${source} requires linear history`);
+    if (rule.type === 'merge_queue' && rule.parameters?.merge_method !== 'MERGE') out.push(`${source} has a merge queue that does not merge`);
+    if (rule.type === 'pull_request' && methods && !methods.includes('merge')) out.push(`${source} does not allow merge commits`);
+  }
+  if (ghGet(`repos/${nwo}/branches/${branch}/protection`).data?.required_linear_history?.enabled) out.push('classic branch protection requires linear history');
+  return out;
+}

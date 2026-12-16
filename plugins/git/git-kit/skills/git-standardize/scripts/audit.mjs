@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Read-only audit of a repository's git operations. Writes nothing and changes nothing.
-import { parseArgs, loadRepo, githubInfo, detectApps, detectStack, detectModel, workflows, unpinned, ghGet, protection, otherHooks, longLivedBranches, sectorOf, MODELS, SECTORS, CONFIG_PATH } from './lib.mjs';
+import { parseArgs, loadRepo, githubInfo, detectApps, detectStack, detectModel, workflows, unpinned, ghGet, protection, otherHooks, longLivedBranches, mergeCommitBlockers, sectorOf, MODELS, SECTORS, CONFIG_PATH } from './lib.mjs';
 import { pathToFileURL } from 'node:url';
 
 const HELP = `Usage: node audit.mjs [--dir <repo>] [--sector <id>] [--model <id>] [--app <a,b>] [--offline] [--json] [--strict]
@@ -138,6 +138,8 @@ function remoteChecks(repo, github, model, inFlows, add) {
   if (model === 'trunk-queue' && github.owner.type !== 'User') every('merge-queue', 'info', 'merge_queue', branches, 'no merge queue');
   if (promotion) {
     const dev = branches.find((b) => b.name === 'dev');
+    const blockers = mergeCommitBlockers(nwo, 'main');
+    add('promotion-mergeable', 'error', blockers.length === 0, 'setting', `dev cannot be merged into main: ${blockers.join('; ')}`);
     add('dev-deletable', 'error', flag(!(github.delete_branch_on_merge && !dev.types.has('deletion'))), 'setting', 'the next dev to main merge deletes dev: protect it or turn automatic branch deletion off');
   }
   if (MODELS[model].maintenance) {

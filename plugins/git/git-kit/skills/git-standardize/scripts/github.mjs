@@ -3,7 +3,7 @@
 // --apply --confirm <owner/repo>. Saves the previous settings before changing them.
 import { writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { parseArgs, loadRepo, githubInfo, detectModel, ghGet, run, workflows, protection, otherHooks, longLivedBranches, MODELS } from './lib.mjs';
+import { parseArgs, loadRepo, githubInfo, detectModel, ghGet, run, workflows, protection, otherHooks, longLivedBranches, mergeCommitBlockers, MODELS } from './lib.mjs';
 import { audit } from './audit.mjs';
 
 const HELP = `Usage: node github.mjs [--dir <repo>] [--sector <id>] [--model <id>] [--only <step,...>] [--skip <step,...>]
@@ -96,8 +96,13 @@ function rulesetSteps(sets) {
     const current = sets.find((set) => set.name === target.name);
     const have = protection(nwo, target.branch ?? 'release/0.0');
     const wanted = ['deletion', 'non_fast_forward', 'pull_request', ...(target.linear ? ['required_linear_history'] : []), ...(observed.length ? ['required_status_checks'] : []), ...(queue ? ['merge_queue'] : [])];
+    // main in a promotion model takes merge commits: rules that forbid them must go, not be kept.
+    const takesMerges = target.methods.includes('merge');
+    const foreign = takesMerges ? mergeCommitBlockers(nwo, target.branch, current?.id) : [];
+    const stale = takesMerges && current !== undefined && mergeCommitBlockers(nwo, target.branch).length > foreign.length;
+    if (foreign.length) notes.push(`${target.branch} cannot take a merge commit: ${foreign.join('; ')}. Remove that rule, or dev to main stays blocked.`);
     const covered = target.branch ? wanted.every((type) => have.types.has(type)) : Boolean(current);
-    if (covered && !forced) continue;
+    if (covered && !stale && !forced) continue;
 
     let old = {};
     if (current) {
@@ -129,7 +134,8 @@ function rulesetSteps(sets) {
       ...(contexts.size ? [{ type: 'required_status_checks', parameters: { strict_required_status_checks_policy: strict, do_not_enforce_on_create: true, required_status_checks: [...contexts.values()] } }] : []),
       ...(queue ? [{ type: 'merge_queue', parameters: { check_response_timeout_minutes: 60, grouping_strategy: 'ALLGREEN', max_entries_to_build: 5, max_entries_to_merge: 5, merge_method: 'SQUASH', min_entries_to_merge: 1, min_entries_to_merge_wait_minutes: 5 } }] : []),
     ];
-    for (const rule of old.rules ?? []) if (!rules.some((r) => r.type === rule.type)) rules.push(rule);
+    const dropped = takesMerges ? ['required_linear_history', 'merge_queue'] : [];
+    for (const rule of old.rules ?? []) if (!dropped.includes(rule.type) && !rules.some((r) => r.type === rule.type)) rules.push(rule);
 
     notes.push(contexts.size
       ? `${target.id} requires: ${[...contexts.keys()].join(', ')}. Change the list with --checks.`
@@ -139,7 +145,10 @@ function rulesetSteps(sets) {
       current ? 'PUT' : 'POST', current ? `repos/${nwo}/rulesets/${current.id}` : `repos/${nwo}/rulesets`,
       { name: target.name, target: 'branch', enforcement: 'active', bypass_actors: old.bypass_actors ?? [], conditions: { ref_name: { include: target.include, exclude: [] } }, rules },
       // A ruleset that allows only a method the repository has turned off would block every merge.
-      () => (ghGet(`repos/${nwo}`).data?.[method] === false ? `the repository has ${method} off; apply merge-settings first` : null));
+      () => {
+        if (ghGet(`repos/${nwo}`).data?.[method] === false) return `the repository has ${method} off; apply merge-settings first`;
+        return foreign.length ? `${foreign.join('; ')}: the branch would accept no merge at all` : null;
+      });
   }
 }
 
