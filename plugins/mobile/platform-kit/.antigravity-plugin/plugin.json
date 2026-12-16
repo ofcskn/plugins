@@ -1,0 +1,20 @@
+{
+  "name": "platform-kit",
+  "version": "1.0.0",
+  "description": "Mobile platform rules: build and review iOS screens against Apple Human Interface Guidelines, and verify Android screens on a device, including touch targets and labels measured with adb.",
+  "author": {
+    "name": "ofcskn",
+    "url": "https://github.com/ofcskn"
+  },
+  "homepage": "https://github.com/ofcskn/plugins/tree/main/plugins/mobile/platform-kit",
+  "repository": "https://github.com/ofcskn/plugins",
+  "license": "MIT",
+  "keywords": [
+    "ios",
+    "android",
+    "hig",
+    "accessibility",
+    "agent-skills"
+  ],
+  "logo": "assets/logo.svg"
+}

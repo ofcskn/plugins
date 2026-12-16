@@ -3,7 +3,7 @@
   "owner": { "name": "ofcskn", "url": "https://github.com/ofcskn" },
   "metadata": {
     "description": "ofcskn's agent plugins, grouped by theme. Every plugin is a set of portable Agent Skills.",
-    "version": "1.3.0"
+    "version": "1.4.0"
   },
   "plugins": [
     {
@@ -27,6 +27,126 @@
       "license": "MIT",
       "category": "git",
       "tags": ["git", "github", "branching", "releases", "agent-skills"]
+    },
+    {
+      "name": "engineering-kit",
+      "source": "./plugins/engineering/engineering-kit",
+      "description": "Makes coding agents follow GRASP, OOAD layering and component structure without reminders: a design contract, an architecture checker with a baseline, Claude Code hooks, and component design.",
+      "version": "1.0.0",
+      "author": {
+        "name": "ofcskn"
+      },
+      "license": "MIT",
+      "category": "engineering",
+      "tags": ["architecture", "clean-code", "components", "hooks", "agent-skills"]
+    },
+    {
+      "name": "grasp-kit",
+      "source": "./plugins/engineering/grasp-kit",
+      "description": "GRASP design and review: assign every responsibility with the nine patterns before coding, and audit existing code for misplaced logic, coupling and cohesion faults.",
+      "version": "1.0.0",
+      "author": {
+        "name": "ofcskn"
+      },
+      "license": "MIT",
+      "category": "engineering",
+      "tags": ["grasp", "design-patterns", "code-review", "agent-skills"]
+    },
+    {
+      "name": "ooad-kit",
+      "source": "./plugins/engineering/ooad-kit",
+      "description": "Object-oriented analysis and design: use cases, domain model and UML diagrams before code, then interaction and class design with tests traced to use cases.",
+      "version": "1.0.0",
+      "author": {
+        "name": "ofcskn"
+      },
+      "license": "MIT",
+      "category": "engineering",
+      "tags": ["ooad", "uml", "domain-model", "agent-skills"]
+    },
+    {
+      "name": "platform-kit",
+      "source": "./plugins/mobile/platform-kit",
+      "description": "Mobile platform rules: build and review iOS screens against Apple Human Interface Guidelines, and verify Android screens on a device, including touch targets and labels measured with adb.",
+      "version": "1.0.0",
+      "author": {
+        "name": "ofcskn"
+      },
+      "license": "MIT",
+      "category": "mobile",
+      "tags": ["ios", "android", "hig", "accessibility", "agent-skills"]
+    },
+    {
+      "name": "expo-kit",
+      "source": "./plugins/mobile/expo-kit",
+      "description": "Expo and Expo Go apps the structured way: set up from nothing and build features with components, hooks, repositories and native iOS and Android behaviour.",
+      "version": "1.0.0",
+      "author": {
+        "name": "ofcskn"
+      },
+      "license": "MIT",
+      "category": "mobile",
+      "tags": ["expo", "expo-go", "react-native", "mobile", "agent-skills"]
+    },
+    {
+      "name": "react-native-kit",
+      "source": "./plugins/mobile/react-native-kit",
+      "description": "React Native apps the structured way: choose Expo or bare, set up layers and native navigation, and build features with components, hooks and repositories.",
+      "version": "1.0.0",
+      "author": {
+        "name": "ofcskn"
+      },
+      "license": "MIT",
+      "category": "mobile",
+      "tags": ["react-native", "mobile", "agent-skills"]
+    },
+    {
+      "name": "flutter-kit",
+      "source": "./plugins/mobile/flutter-kit",
+      "description": "Flutter apps the structured way: the official view, view model and repository architecture, adaptive Material and Cupertino UI, for setup and features.",
+      "version": "1.0.0",
+      "author": {
+        "name": "ofcskn"
+      },
+      "license": "MIT",
+      "category": "mobile",
+      "tags": ["flutter", "dart", "mobile", "agent-skills"]
+    },
+    {
+      "name": "kotlin-kit",
+      "source": "./plugins/mobile/kotlin-kit",
+      "description": "Native Android apps the structured way: Kotlin, Jetpack Compose, Material 3 and the official layered architecture, for setup and features.",
+      "version": "1.0.0",
+      "author": {
+        "name": "ofcskn"
+      },
+      "license": "MIT",
+      "category": "mobile",
+      "tags": ["kotlin", "android", "jetpack-compose", "mobile", "agent-skills"]
+    },
+    {
+      "name": "swift-kit",
+      "source": "./plugins/mobile/swift-kit",
+      "description": "Native iOS apps the structured way: SwiftUI, observable models and layers enforced by Swift packages, for setup and features.",
+      "version": "1.0.0",
+      "author": {
+        "name": "ofcskn"
+      },
+      "license": "MIT",
+      "category": "mobile",
+      "tags": ["swift", "swiftui", "ios", "mobile", "agent-skills"]
+    },
+    {
+      "name": "port-kit",
+      "source": "./plugins/mobile/port-kit",
+      "description": "Port a mobile app to another technology: reverse engineer it into a neutral specification, then rebuild it with data continuity and a parity check.",
+      "version": "1.0.0",
+      "author": {
+        "name": "ofcskn"
+      },
+      "license": "MIT",
+      "category": "mobile",
+      "tags": ["migration", "reverse-engineering", "mobile", "agent-skills"]
     }
   ]
 }

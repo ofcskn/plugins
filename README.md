@@ -126,6 +126,30 @@ These plugins start from intent: the goal behind a request (what must be true af
 
 Install it like `intent-kit` below, with `git-kit` in its place (`plugins/git/git-kit`).
 
+### Engineering
+
+Design rules that apply by themselves. Start with `engineering-kit` and run `design-guard` once per repository.
+
+| Plugin | Skills | What it does |
+|--------|--------|--------------|
+| [`engineering-kit`](plugins/engineering/engineering-kit/README.md) | 2 | Makes coding agents follow GRASP, OOAD layering and component structure without reminders: a design contract, an architecture checker with a baseline, Claude Code hooks, and component design. |
+| [`grasp-kit`](plugins/engineering/grasp-kit/README.md) | 2 | GRASP design and review: assign every responsibility with the nine patterns before coding, and audit existing code for misplaced logic, coupling and cohesion faults. |
+| [`ooad-kit`](plugins/engineering/ooad-kit/README.md) | 2 | Object-oriented analysis and design: use cases, domain model and UML diagrams before code, then interaction and class design with tests traced to use cases. |
+
+### Mobile
+
+Each technology has a setup skill and a feature skill. In Claude Code a technology kit brings the design and platform kits with it.
+
+| Plugin | Skills | What it does |
+|--------|--------|--------------|
+| [`platform-kit`](plugins/mobile/platform-kit/README.md) | 2 | Mobile platform rules: build and review iOS screens against Apple Human Interface Guidelines, and verify Android screens on a device, including touch targets and labels measured with adb. |
+| [`expo-kit`](plugins/mobile/expo-kit/README.md) | 2 | Expo and Expo Go apps the structured way: set up from nothing and build features with components, hooks, repositories and native iOS and Android behaviour. |
+| [`react-native-kit`](plugins/mobile/react-native-kit/README.md) | 2 | React Native apps the structured way: choose Expo or bare, set up layers and native navigation, and build features with components, hooks and repositories. |
+| [`flutter-kit`](plugins/mobile/flutter-kit/README.md) | 2 | Flutter apps the structured way: the official view, view model and repository architecture, adaptive Material and Cupertino UI, for setup and features. |
+| [`kotlin-kit`](plugins/mobile/kotlin-kit/README.md) | 2 | Native Android apps the structured way: Kotlin, Jetpack Compose, Material 3 and the official layered architecture, for setup and features. |
+| [`swift-kit`](plugins/mobile/swift-kit/README.md) | 2 | Native iOS apps the structured way: SwiftUI, observable models and layers enforced by Swift packages, for setup and features. |
+| [`port-kit`](plugins/mobile/port-kit/README.md) | 2 | Port a mobile app to another technology: reverse engineer it into a neutral specification, then rebuild it with data continuity and a parity check. |
+
 ## The intent principle
 
 Every skill in this repository starts from intent, and `scripts/validate.mjs` refuses a skill that omits this sentence:

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "plugin-flutter-kit",
+  "name": "flutter-kit",
+  "version": "1.0.0",
+  "description": "Flutter apps the structured way: the official view, view model and repository architecture, adaptive Material and Cupertino UI, for setup and features.",
+  "homepage": "https://github.com/ofcskn/plugins/tree/main/plugins/mobile/flutter-kit",
+  "categories": [
+    "mobile",
+    "productivity"
+  ],
+  "permissions": {},
+  "components": {
+    "skills": [
+      "skills/flutter-feature",
+      "skills/flutter-setup"
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "plugin-grasp-kit",
+  "name": "grasp-kit",
+  "version": "1.0.0",
+  "description": "GRASP design and review: assign every responsibility with the nine patterns before coding, and audit existing code for misplaced logic, coupling and cohesion faults.",
+  "homepage": "https://github.com/ofcskn/plugins/tree/main/plugins/engineering/grasp-kit",
+  "categories": [
+    "engineering",
+    "productivity"
+  ],
+  "permissions": {},
+  "components": {
+    "skills": [
+      "skills/grasp-design",
+      "skills/grasp-review"
+    ]
+  }
+}

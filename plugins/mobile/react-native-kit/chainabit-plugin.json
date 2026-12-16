@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "plugin-react-native-kit",
+  "name": "react-native-kit",
+  "version": "1.0.0",
+  "description": "React Native apps the structured way: choose Expo or bare, set up layers and native navigation, and build features with components, hooks and repositories.",
+  "homepage": "https://github.com/ofcskn/plugins/tree/main/plugins/mobile/react-native-kit",
+  "categories": [
+    "mobile",
+    "productivity"
+  ],
+  "permissions": {},
+  "components": {
+    "skills": [
+      "skills/react-native-feature",
+      "skills/react-native-setup"
+    ]
+  }
+}

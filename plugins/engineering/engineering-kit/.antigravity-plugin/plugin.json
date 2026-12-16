@@ -1,0 +1,20 @@
+{
+  "name": "engineering-kit",
+  "version": "1.0.0",
+  "description": "Makes coding agents follow GRASP, OOAD layering and component structure without reminders: a design contract, an architecture checker with a baseline, Claude Code hooks, and component design.",
+  "author": {
+    "name": "ofcskn",
+    "url": "https://github.com/ofcskn"
+  },
+  "homepage": "https://github.com/ofcskn/plugins/tree/main/plugins/engineering/engineering-kit",
+  "repository": "https://github.com/ofcskn/plugins",
+  "license": "MIT",
+  "keywords": [
+    "architecture",
+    "clean-code",
+    "components",
+    "hooks",
+    "agent-skills"
+  ],
+  "logo": "assets/logo.svg"
+}

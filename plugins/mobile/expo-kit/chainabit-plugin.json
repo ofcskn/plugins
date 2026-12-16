@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "plugin-expo-kit",
+  "name": "expo-kit",
+  "version": "1.0.0",
+  "description": "Expo and Expo Go apps the structured way: set up from nothing and build features with components, hooks, repositories and native iOS and Android behaviour.",
+  "homepage": "https://github.com/ofcskn/plugins/tree/main/plugins/mobile/expo-kit",
+  "categories": [
+    "mobile",
+    "productivity"
+  ],
+  "permissions": {},
+  "components": {
+    "skills": [
+      "skills/expo-feature",
+      "skills/expo-setup"
+    ]
+  }
+}

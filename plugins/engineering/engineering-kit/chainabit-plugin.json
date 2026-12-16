@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "plugin-engineering-kit",
+  "name": "engineering-kit",
+  "version": "1.0.0",
+  "description": "Makes coding agents follow GRASP, OOAD layering and component structure without reminders: a design contract, an architecture checker with a baseline, Claude Code hooks, and component design.",
+  "homepage": "https://github.com/ofcskn/plugins/tree/main/plugins/engineering/engineering-kit",
+  "categories": [
+    "engineering",
+    "productivity"
+  ],
+  "permissions": {},
+  "components": {
+    "skills": [
+      "skills/component-design",
+      "skills/design-guard"
+    ]
+  }
+}

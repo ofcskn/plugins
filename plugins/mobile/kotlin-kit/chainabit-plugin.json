@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "plugin-kotlin-kit",
+  "name": "kotlin-kit",
+  "version": "1.0.0",
+  "description": "Native Android apps the structured way: Kotlin, Jetpack Compose, Material 3 and the official layered architecture, for setup and features.",
+  "homepage": "https://github.com/ofcskn/plugins/tree/main/plugins/mobile/kotlin-kit",
+  "categories": [
+    "mobile",
+    "productivity"
+  ],
+  "permissions": {},
+  "components": {
+    "skills": [
+      "skills/kotlin-feature",
+      "skills/kotlin-setup"
+    ]
+  }
+}
