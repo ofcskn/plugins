@@ -1,0 +1,17 @@
+name: pr-title
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+  merge_group:
+permissions:
+  contents: read
+  pull-requests: read
+jobs:
+  pr-title:
+    # Skipped on merge_group, which GitHub counts as success for a required check.
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: {{pin:amannn/action-semantic-pull-request@v6}}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

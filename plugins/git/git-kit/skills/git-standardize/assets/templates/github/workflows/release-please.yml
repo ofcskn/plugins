@@ -1,0 +1,19 @@
+# Opens a release pull request from Conventional Commits; merging it tags and publishes the release.
+# Settings > Actions > General must allow GitHub Actions to create pull requests. CI does not start
+# by itself on pull requests made with GITHUB_TOKEN: add a RELEASE_PLEASE_TOKEN secret for that.
+name: release-please
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: {{pin:googleapis/release-please-action@v5}}
+        with:
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}
+          release-type: {{RELEASE_TYPE}}

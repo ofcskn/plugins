@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "plugin-git-kit",
+  "name": "git-kit",
+  "version": "1.0.0",
+  "description": "Git operations to standard in one run: audit a repository, pick a branching model, add missing community files, checks and hooks, plan GitHub protection and security settings behind approval, and run the issue, branch, pull request and cleanup flow with <app>/<app>-<issue>-<description> branches.",
+  "homepage": "https://github.com/ofcskn/plugins/tree/main/plugins/git/git-kit",
+  "categories": [
+    "git",
+    "productivity"
+  ],
+  "permissions": {},
+  "components": {
+    "skills": [
+      "skills/git-flow",
+      "skills/git-standardize"
+    ]
+  }
+}

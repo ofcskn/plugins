@@ -1,0 +1,25 @@
+name: Feature request
+description: Propose a change
+title: "feat: "
+labels: ["type:feat"]
+body:
+  - type: textarea
+    id: intent
+    attributes:
+      label: Intent
+      description: The outcome you need, why, and who it is for.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Observable checks that show it is done, one per line.
+    validations:
+      required: true

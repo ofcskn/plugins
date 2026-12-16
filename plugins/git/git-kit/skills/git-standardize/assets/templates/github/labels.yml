@@ -1,0 +1,11 @@
+- {name: 'type:feat', color: '0e8a16', description: 'New capability'}
+- {name: 'type:fix', color: 'd73a4a', description: 'Fixes a defect'}
+- {name: 'type:docs', color: '0075ca', description: 'Documentation only'}
+- {name: 'type:chore', color: 'cfd3d7', description: 'Maintenance'}
+- {name: 'priority:p0', color: 'b60205', description: 'Broken for users'}
+- {name: 'priority:p1', color: 'd93f0b', description: 'Do next'}
+- {name: 'priority:p2', color: 'fbca04', description: 'No deadline'}
+- {name: 'good first issue', color: '7057ff', description: 'Small and well scoped'}
+- {name: 'agent:ready', color: '1d76db', description: 'Scoped well enough for an agent'}
+- {name: 'hold', color: 'b60205', description: 'Do not merge automatically'}
+- {name: 'stale', color: 'ededed', description: 'No recent activity'}
