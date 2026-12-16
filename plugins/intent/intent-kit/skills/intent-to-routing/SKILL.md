@@ -74,6 +74,39 @@ The skills in this plugin work together. When a step needs one, use it; if it is
 - Test set: <size, sources>, metrics: per-intent precision/recall, top confusion pairs
 ```
 
+## Example
+
+Invented system: a support bot for a small tabletop-games shop.
+
+**Mode A**
+
+```markdown
+## Intent taxonomy: games-shop support bot
+
+| Intent | Definition (user outcome) | Include signals | Exclude / near-miss | Slots | Route → workflow / tools | Guardrails | Threshold |
+|--------|---------------------------|-----------------|---------------------|-------|--------------------------|------------|-----------|
+| Track order | The user wants to know where an order is | "where is", order number, "delayed" | "change my address" (edit order) | order number | Order status lookup (read-only) → bot | Read-only tool | 0.60 |
+| Edit order | The user wants to change an order that has not shipped | "change", "add", "wrong address" | "where is my order" (track order) | order number, the change | Order edit tool → bot, confirm before applying | Confirmation required; only unshipped orders | 0.85 |
+| Rules question | The user wants a game rule explained | game name, "can I", "how does" | "is it in stock" (out of scope) | game name | Rules knowledge base → bot | Cite the rulebook page | 0.60 |
+
+### Fallbacks
+- Low confidence: ask "Do you want to check an order or change one?" when track order and edit order are the top two.
+- Out of scope: say the bot cannot help with that and hand off to the human queue.
+- Multi-intent: handle track order first, then confirm before any edit.
+
+### Evaluation
+- Test set: 60 invented messages, 15 near misses, 10 out of scope; metrics: per-intent precision/recall, top confusion pair (track order vs edit order)
+```
+
+**Mode B**, for the request "My order 1042 is late and I typed the wrong street, can you fix it?":
+
+```text
+Candidates:
+- Edit order, 0.55: "typed the wrong street", "fix it". Slots: order number 1042; the change is missing.
+- Track order, 0.45: "is late", order number 1042.
+Action: ask. "Do you want the street on order 1042 changed? Please send the correct address." Do not route: the best candidate is below the 0.85 threshold for edit order.
+```
+
 ## Quality checks
 
 - Can two independent labellers agree on the intent of most sample messages?
