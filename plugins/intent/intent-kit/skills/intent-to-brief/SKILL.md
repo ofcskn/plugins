@@ -101,3 +101,5 @@ Request: "Write a social media post about sustainable fitness habits."
 - Priorities: 1. accuracy (no health claims) 2. click-through 3. brevity
 - Non-goals: a thread, hashtags spam, product promotion
 - Open question: which platform? Default: LinkedIn.
+
+A complete brief that fills every template field is in [references/example-brief.md](references/example-brief.md).
