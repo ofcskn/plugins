@@ -1,0 +1,19 @@
+{
+  "name": "ooad-kit",
+  "version": "1.0.0",
+  "description": "Object-oriented analysis and design: use cases, domain model and UML diagrams before code, then interaction and class design with tests traced to use cases.",
+  "author": {
+    "name": "ofcskn",
+    "url": "https://github.com/ofcskn"
+  },
+  "homepage": "https://github.com/ofcskn/plugins/tree/main/plugins/engineering/ooad-kit",
+  "repository": "https://github.com/ofcskn/plugins",
+  "license": "MIT",
+  "keywords": [
+    "ooad",
+    "uml",
+    "domain-model",
+    "agent-skills"
+  ],
+  "logo": "assets/logo.svg"
+}

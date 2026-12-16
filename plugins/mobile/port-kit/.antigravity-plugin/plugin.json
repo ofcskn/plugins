@@ -1,0 +1,19 @@
+{
+  "name": "port-kit",
+  "version": "1.0.0",
+  "description": "Port a mobile app to another technology: reverse engineer it into a neutral specification, then rebuild it with data continuity and a parity check.",
+  "author": {
+    "name": "ofcskn",
+    "url": "https://github.com/ofcskn"
+  },
+  "homepage": "https://github.com/ofcskn/plugins/tree/main/plugins/mobile/port-kit",
+  "repository": "https://github.com/ofcskn/plugins",
+  "license": "MIT",
+  "keywords": [
+    "migration",
+    "reverse-engineering",
+    "mobile",
+    "agent-skills"
+  ],
+  "logo": "assets/logo.svg"
+}

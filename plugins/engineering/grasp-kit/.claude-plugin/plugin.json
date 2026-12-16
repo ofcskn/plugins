@@ -1,0 +1,18 @@
+{
+  "name": "grasp-kit",
+  "version": "1.0.0",
+  "description": "GRASP design and review: assign every responsibility with the nine patterns before coding, and audit existing code for misplaced logic, coupling and cohesion faults.",
+  "author": {
+    "name": "ofcskn",
+    "url": "https://github.com/ofcskn"
+  },
+  "homepage": "https://github.com/ofcskn/plugins/tree/main/plugins/engineering/grasp-kit",
+  "repository": "https://github.com/ofcskn/plugins",
+  "license": "MIT",
+  "keywords": [
+    "grasp",
+    "design-patterns",
+    "code-review",
+    "agent-skills"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "plugin-swift-kit",
+  "name": "swift-kit",
+  "version": "1.0.0",
+  "description": "Native iOS apps the structured way: SwiftUI, observable models and layers enforced by Swift packages, for setup and features.",
+  "homepage": "https://github.com/ofcskn/plugins/tree/main/plugins/mobile/swift-kit",
+  "categories": [
+    "mobile",
+    "productivity"
+  ],
+  "permissions": {},
+  "components": {
+    "skills": [
+      "skills/swift-feature",
+      "skills/swift-setup"
+    ]
+  }
+}

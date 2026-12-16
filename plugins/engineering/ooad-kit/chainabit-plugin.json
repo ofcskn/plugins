@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "plugin-ooad-kit",
+  "name": "ooad-kit",
+  "version": "1.0.0",
+  "description": "Object-oriented analysis and design: use cases, domain model and UML diagrams before code, then interaction and class design with tests traced to use cases.",
+  "homepage": "https://github.com/ofcskn/plugins/tree/main/plugins/engineering/ooad-kit",
+  "categories": [
+    "engineering",
+    "productivity"
+  ],
+  "permissions": {},
+  "components": {
+    "skills": [
+      "skills/ooad-analyze",
+      "skills/ooad-design"
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "name": "react-native-kit",
+  "version": "1.0.0",
+  "description": "React Native apps the structured way: choose Expo or bare, set up layers and native navigation, and build features with components, hooks and repositories.",
+  "author": {
+    "name": "ofcskn",
+    "url": "https://github.com/ofcskn"
+  },
+  "homepage": "https://github.com/ofcskn/plugins/tree/main/plugins/mobile/react-native-kit",
+  "repository": "https://github.com/ofcskn/plugins",
+  "license": "MIT",
+  "keywords": [
+    "react-native",
+    "mobile",
+    "agent-skills"
+  ],
+  "logo": "assets/logo.svg"
+}
