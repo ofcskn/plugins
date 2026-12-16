@@ -76,9 +76,9 @@ export function loadRepo(dirFlag) {
   const root = top.ok ? top.stdout : start;
   const git = (...args) => run('git', ['-C', root, ...args]);
   // Files git would see: tracked and new ones, never ignored ones.
-  const listed = top.ok ? git('ls-files', '--cached', '--others', '--exclude-standard') : { ok: false };
-  const files = (listed.ok ? listed.stdout.split('\n').filter(Boolean) : walk(root)).filter((file) => existsSync(join(root, file)));
-  const tracked = top.ok ? git('ls-files').stdout.split('\n').filter(Boolean) : [];
+  const listed = top.ok ? git('ls-files', '-z', '--cached', '--others', '--exclude-standard') : { ok: false };
+  const files = (listed.ok ? listed.stdout.split('\0').filter(Boolean) : walk(root)).filter((file) => existsSync(join(root, file)));
+  const tracked = top.ok ? git('ls-files', '-z').stdout.split('\0').filter(Boolean) : [];
   const read = (path) => { try { return readFileSync(join(root, path), 'utf8'); } catch { return ''; } };
   let config = {};
   if (existsSync(join(root, CONFIG_PATH))) {
@@ -201,4 +201,36 @@ export function resolveSha(action, ref) {
     pins.set(key, result.ok && /^[0-9a-f]{40}$/.test(result.stdout) ? result.stdout : null);
   }
   return pins.get(key);
+}
+
+export function longLivedBranches(model, defaultBranch) {
+  return MODELS[model].promotion ? ['main', 'dev'] : [defaultBranch];
+}
+
+/** Rule types that apply to a branch, from rulesets and from classic branch protection. */
+export function protection(nwo, branch) {
+  const rules = ghGet(`repos/${nwo}/rules/branches/${branch}`);
+  const types = new Set(rules.ok ? rules.data.map((rule) => rule.type) : []);
+  const classic = ghGet(`repos/${nwo}/branches/${branch}/protection`);
+  if (classic.ok) {
+    if (classic.data.required_pull_request_reviews) types.add('pull_request');
+    if (classic.data.allow_force_pushes?.enabled === false) types.add('non_fast_forward');
+    if (classic.data.allow_deletions?.enabled === false) types.add('deletion');
+    if (classic.data.required_linear_history?.enabled) types.add('required_linear_history');
+    if (classic.data.required_status_checks) types.add('required_status_checks');
+  }
+  return { ok: rules.ok, types };
+}
+
+/** The hook setup already in use, or null. Moving core.hooksPath would silently disable it. */
+export function otherHooks(repo) {
+  if (!repo.isGit) return null;
+  const path = repo.git('config', 'core.hooksPath').stdout;
+  if (path && path !== '.githooks') return `core.hooksPath=${path}`;
+  const tool = repo.files.find((file) => /^(\.husky\/|\.?lefthook\.ya?ml$|\.pre-commit-config\.yaml$)/.test(file));
+  if (tool) return tool;
+  if (path) return null;
+  const directory = resolve(repo.root, repo.git('rev-parse', '--git-common-dir').stdout, 'hooks');
+  const active = existsSync(directory) ? readdirSync(directory).filter((name) => !name.endsWith('.sample')) : [];
+  return active.length ? `hooks in .git/hooks (${active.join(', ')})` : null;
 }

@@ -4,7 +4,7 @@
 name: release-please
 on:
   push:
-    branches: [main]
+    branches: ['{{DEFAULT_BRANCH}}']
 permissions:
   contents: write
   issues: write

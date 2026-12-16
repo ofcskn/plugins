@@ -28,7 +28,7 @@ Any git step on a change: starting it, committing, opening or merging its pull r
 5. **Update.** `git rebase origin/<base>`; never merge the base into the branch. After a rebase of a pushed branch use `git push --force-with-lease`, only on your own work branch.
 6. **Check.** Run the repository's lint, typecheck and tests.
 7. **Pull request.** Title is a Conventional Commit; the body says what changes, why, how to test, and `Closes #<issue>`.
-8. **Merge.** When the required checks pass: `gh pr merge --squash`. A `dev` to `main` promotion uses `--merge`.
+8. **Merge.** When the required checks pass: `gh pr merge --squash`. In `gitlab-flow` and `gitflow`, every pull request into `main` (promotion or hotfix) uses `--merge`.
 9. **Clean up.** `git switch <base> && git pull --ff-only`, then delete the local branch once `gh pr view <branch> --json state` reports `MERGED` and it has no newer commits.
 
 **Promotion.** In `gitlab-flow` and `gitflow`, open the `dev` (or `release/x.y`) to `main` pull request with a `Closes #<issue>` line for every change it ships. GitHub closes issues only on merges into the default branch, so merges into `dev` leave them open.

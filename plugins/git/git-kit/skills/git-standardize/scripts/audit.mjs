@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Read-only audit of a repository's git operations. Writes nothing and changes nothing.
-import { parseArgs, loadRepo, githubInfo, detectApps, detectStack, detectModel, workflows, unpinned, ghGet, sectorOf, MODELS, SECTORS, CONFIG_PATH } from './lib.mjs';
+import { parseArgs, loadRepo, githubInfo, detectApps, detectStack, detectModel, workflows, unpinned, ghGet, protection, otherHooks, longLivedBranches, sectorOf, MODELS, SECTORS, CONFIG_PATH } from './lib.mjs';
 import { pathToFileURL } from 'node:url';
 
 const HELP = `Usage: node audit.mjs [--dir <repo>] [--sector <id>] [--model <id>] [--app <a,b>] [--offline] [--json] [--strict]
@@ -55,17 +55,18 @@ export function audit(flags) {
   if (template) add('pr-template-closes', 'warn', /(closes|fixes|resolves)\s+#/i.test(repo.read(template)), 'manual', `${template} does not ask for "Closes #<issue>"`);
   add('pr-title-check', 'warn', inFlows(/action-semantic-pull-request@|commitlint/), 'file', 'pull request titles are not checked for Conventional Commits');
   add('branch-name-check', 'warn', inFlows(/head_ref/) && inFlows(/\(closes\|fixes\|resolves\)|closingIssuesReferences/i), 'file', `branch name <app>/<app>-<issue>-<description> and issue link are not checked (apps: ${apps.apps.join(', ')})`);
-  add('path-labeler', 'info', inFlows(/actions\/labeler@/), 'file', 'pull requests are not labelled by changed path');
+  add('path-labeler', 'info', inFlows(/actions\/labeler@/), 'manual', 'pull requests are not labelled by changed path (fix.mjs --with labeler)');
   add('codeowners', 'info', has(/^(\.github\/|docs\/)?CODEOWNERS$/), 'file', 'no CODEOWNERS');
   add('dependency-updates', 'warn', has(/^(\.github\/dependabot\.ya?ml|(\.github\/)?renovate\.json5?|\.renovaterc.*)$/), 'file', 'no dependency update automation');
   add('stale-branches', 'info', inFlows(/stale[- ]branch/i), 'file', 'no cleanup of abandoned agent and bot branches');
 
   // Commits and local setup
   const hooks = has(/^(\.githooks\/commit-msg|lefthook\.ya?ml|\.lefthook\.ya?ml|\.husky\/commit-msg)$/);
-  add('commit-hook', 'warn', hooks, 'file', 'no commit-msg hook for Conventional Commits');
+  const managed = otherHooks(repo);
+  add('commit-hook', 'warn', hooks, managed ? 'manual' : 'file', managed ? `no commit-msg check: add it to ${managed}` : 'no commit-msg hook for Conventional Commits');
   if (repo.isGit) {
     const hooksPath = repo.git('config', 'core.hooksPath').stdout;
-    if (has(/^\.githooks\//)) add('hooks-enabled', 'warn', hooksPath === '.githooks', 'setting', 'this clone does not run .githooks (git config core.hooksPath .githooks)');
+    if (has(/^\.githooks\//)) add('hooks-enabled', 'warn', hooksPath === '.githooks', otherHooks(repo) ? 'manual' : 'setting', otherHooks(repo) ? `.githooks is not used and ${otherHooks(repo)} is: join them by hand` : 'this clone does not run .githooks (git config core.hooksPath .githooks)');
     add('fetch-prune', 'info', repo.git('config', 'fetch.prune').stdout === 'true', 'setting', 'deleted remote branches stay locally (git config fetch.prune true)');
     add('gitignore', 'warn', has(/^\.gitignore$/), 'manual', 'no .gitignore');
     const secrets = repo.tracked.filter((file) => /(^|\/)(\.env(\.(?!example|sample|template|dist)[\w.-]+)?|id_(rsa|ed25519)|[^/]*\.(pem|p12|pfx|keystore|jks)|credentials\.json|service-account[^/]*\.json)$/.test(file));
@@ -124,23 +125,33 @@ function remoteChecks(repo, github, model, inFlows, add) {
   add('delete-head-branch', 'warn', flag(github.delete_branch_on_merge === true), 'setting', 'merged branches are not deleted');
   add('squash-title', 'info', flag(github.squash_merge_commit_title === 'PR_TITLE'), 'setting', 'squash commit title does not come from the pull request title');
 
-  const rules = ghGet(`repos/${nwo}/rules/branches/${base}`);
-  const types = new Set((rules.data ?? []).map((rule) => rule.type));
-  const classic = ghGet(`repos/${nwo}/branches/${base}/protection`);
-  const protectedBy = (type, legacy) => (rules.ok ? types.has(type) || legacy === true : null);
-  add('protect-pull-request', 'error', protectedBy('pull_request', Boolean(classic.data?.required_pull_request_reviews)), 'setting', `direct pushes to ${base} are allowed`);
-  add('protect-force-push', 'error', protectedBy('non_fast_forward', classic.data?.allow_force_pushes?.enabled === false), 'setting', `force pushes to ${base} are allowed`);
-  add('protect-deletion', 'warn', protectedBy('deletion', classic.data?.allow_deletions?.enabled === false), 'setting', `${base} can be deleted`);
-  if (!promotion) add('linear-history', 'info', protectedBy('required_linear_history', classic.data?.required_linear_history?.enabled === true), 'setting', 'linear history is not required');
-  add('required-checks', 'error', protectedBy('required_status_checks', Boolean(classic.data?.required_status_checks)), 'setting', 'a pull request can merge with failing or missing checks');
-  if (model === 'trunk-queue' && github.owner.type !== 'User') add('merge-queue', 'info', protectedBy('merge_queue'), 'setting', 'no merge queue (organization repositories only)');
+  const branches = longLivedBranches(model, base).map((name) => ({ name, ...protection(nwo, name) }));
+  const every = (id, level, type, subset, what) => {
+    const bad = subset.filter((b) => !b.types.has(type)).map((b) => b.name);
+    add(id, level, subset.every((b) => b.ok) ? bad.length === 0 : null, 'setting', `${what} on: ${bad.join(', ')}`);
+  };
+  every('protect-pull-request', 'error', 'pull_request', branches, 'direct pushes are allowed');
+  every('protect-force-push', 'error', 'non_fast_forward', branches, 'force pushes are allowed');
+  every('protect-deletion', 'warn', 'deletion', branches, 'deletion is allowed');
+  every('linear-history', 'info', 'required_linear_history', branches.filter((b) => !(promotion && b.name === 'main')), 'linear history is not required');
+  every('required-checks', 'error', 'required_status_checks', branches, 'a pull request can merge with failing or missing checks');
+  if (model === 'trunk-queue' && github.owner.type !== 'User') every('merge-queue', 'info', 'merge_queue', branches, 'no merge queue');
+  if (promotion) {
+    const dev = branches.find((b) => b.name === 'dev');
+    add('dev-deletable', 'error', flag(!(github.delete_branch_on_merge && !dev.types.has('deletion'))), 'setting', 'the next dev to main merge deletes dev: protect it or turn automatic branch deletion off');
+  }
+  if (MODELS[model].maintenance) {
+    const release = repo.git('for-each-ref', '--format=%(refname:short)', 'refs/remotes/origin/release').stdout.split('\n').filter(Boolean)[0]?.replace(/^origin\//, '');
+    const covered = release ? protection(nwo, release).types.has('pull_request') : null;
+    add('protect-release', 'warn', covered, 'setting', `${release} is not protected`);
+  }
 
   const sets = ghGet(`repos/${nwo}/rulesets`);
   add('protect-tags', 'info', sets.ok ? sets.data.some((set) => set.target === 'tag' && set.enforcement === 'active') : null, 'setting', 'release tags can be moved or deleted');
 
   const security = github.security_and_analysis;
-  add('secret-scanning', 'error', security ? security.secret_scanning?.status === 'enabled' : null, 'setting', 'secret scanning is off');
-  add('push-protection', 'error', security ? security.secret_scanning_push_protection?.status === 'enabled' : null, 'setting', 'push protection is off');
+  add('secret-scanning', github.private ? 'info' : 'error', security ? security.secret_scanning?.status === 'enabled' : null, 'setting', 'secret scanning is off');
+  add('push-protection', github.private ? 'info' : 'error', security ? security.secret_scanning_push_protection?.status === 'enabled' : null, 'setting', 'push protection is off');
   add('dependabot-alerts', 'warn', flag(Boolean(admin) && ghGet(`repos/${nwo}/vulnerability-alerts`).ok), 'setting', 'Dependabot alerts are off');
   if (!github.private) add('private-reporting', 'warn', flag(Boolean(admin) && ghGet(`repos/${nwo}/private-vulnerability-reporting`).data?.enabled === true), 'setting', 'private vulnerability reporting is off');
   const defaultSetup = ghGet(`repos/${nwo}/code-scanning/default-setup`);

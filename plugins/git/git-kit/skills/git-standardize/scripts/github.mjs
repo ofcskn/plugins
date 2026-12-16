@@ -3,17 +3,19 @@
 // --apply --confirm <owner/repo>. Saves the previous settings before changing them.
 import { writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { parseArgs, loadRepo, githubInfo, detectModel, ghGet, run, MODELS } from './lib.mjs';
+import { parseArgs, loadRepo, githubInfo, detectModel, ghGet, run, workflows, protection, otherHooks, longLivedBranches, MODELS } from './lib.mjs';
 import { audit } from './audit.mjs';
 
 const HELP = `Usage: node github.mjs [--dir <repo>] [--sector <id>] [--model <id>] [--only <step,...>] [--skip <step,...>]
-                      [--merge-queue] [--apply --confirm <owner/repo>]
+                      [--checks <name,...>|none] [--merge-queue] [--apply --confirm <owner/repo>]
 
 Without --apply it prints the steps and their API calls. --confirm must name the origin repository.
-Required status checks include only checks that have already reported on recent pull requests,
-so a ruleset can never wait for a check that does not exist. Run again after the first pull request.
 
-Exit codes: 0 done, 1 a step failed, 2 usage or runtime error.`;
+Required status checks default to what succeeded on the latest merged pull request into each branch,
+limited to current pull_request workflows without path filters. --checks names them instead.
+An existing git-kit ruleset is extended: its checks, approvals and bypass list are never removed.
+
+Exit codes: 0 done, 1 a step failed or was held back, 2 usage or runtime error.`;
 
 const flags = parseArgs(process.argv.slice(2));
 if (flags.help) { console.log(HELP); process.exit(0); }
@@ -27,76 +29,159 @@ const report = audit({ ...flags, model });
 const fails = (id) => report.checks.some((c) => c.id === id && c.status === 'fail');
 const nwo = repo.remote.nwo;
 const base = github.default_branch;
-const promotion = Boolean(MODELS[model].promotion);
+const { promotion, maintenance } = MODELS[model];
 
 const steps = [];
 const notes = [];
-const api = (id, why, method, path, body) => steps.push({ id, why, command: 'gh', args: ['api', '-X', method, path, ...(body ? ['--input', '-'] : [])], body });
+const api = (id, why, method, path, body, guard) => steps.push({ id, why, command: 'gh', args: ['api', '-X', method, path, ...(body ? ['--input', '-'] : [])], body, guard });
 const local = (id, why, args) => steps.push({ id, why, command: 'git', args: ['-C', repo.root, ...args] });
 
-if (fails('hooks-enabled') || (repo.files.includes('.githooks/commit-msg') && repo.git('config', 'core.hooksPath').stdout === '')) local('hooks-enabled', 'run the repository hooks in this clone', ['config', 'core.hooksPath', '.githooks']);
+const hooks = otherHooks(repo);
+if (repo.files.includes('.githooks/commit-msg') && repo.git('config', 'core.hooksPath').stdout !== '.githooks') {
+  if (hooks) notes.push(`core.hooksPath left as it is: ${hooks} would stop running. Call .githooks/commit-msg from that setup instead.`);
+  else local('hooks-enabled', 'run the repository hooks in this clone', ['config', 'core.hooksPath', '.githooks']);
+}
 if (fails('fetch-prune')) local('fetch-prune', 'drop references to deleted remote branches', ['config', 'fetch.prune', 'true']);
+
+/** Checks that reported success recently on pull requests into a branch, safe to require. */
+function observedChecks(branch) {
+  const result = run('gh', ['pr', 'list', '-R', nwo, '--state', 'merged', '--base', branch, '--limit', '3', '--json', 'mergedAt,statusCheckRollup']);
+  if (!result.ok) return null;
+  const merged = JSON.parse(result.stdout || '[]').sort((a, b) => String(b.mergedAt).localeCompare(String(a.mergedAt)));
+  if (!merged.length) return [];
+  const flows = workflows(repo).map((flow) => ({ ...flow, name: /^name:\s*['"]?(.+?)['"]?\s*$/m.exec(flow.text)?.[1] ?? flow.path }));
+  const succeeded = (pr) => (pr.statusCheckRollup ?? []).filter((c) => (c.conclusion ?? c.state) === 'SUCCESS').map((c) => ({ name: c.name ?? c.context, workflow: c.workflowName ?? '' }));
+  const everywhere = (name) => merged.every((pr) => succeeded(pr).some((c) => c.name === name));
+  const out = new Map();
+  for (const check of succeeded(merged[0])) {
+    if (/(deploy|release|preview|stale|^label$|^sync$)/i.test(check.name)) continue;
+    const flow = flows.find((f) => f.name === check.workflow);
+    // A GitHub Actions check must still come from a workflow that runs on every pull request.
+    if (check.workflow && (!flow || !/\bpull_request\b/.test(flow.text) || /^\s+paths(-ignore)?:/m.test(flow.text))) continue;
+    // Anything else must have reported on every recent pull request.
+    if (!check.workflow && !everywhere(check.name)) continue;
+    out.set(check.name, { context: check.name, flow });
+  }
+  return [...out.values()];
+}
+
+function rulesetSteps(sets) {
+  const forced = typeof flags.checks === 'string' ? flags.checks.split(',').filter((c) => c && c !== 'none').map((context) => ({ context })) : null;
+  const existingRelease = repo.git('for-each-ref', '--format=%(refname:short)', 'refs/remotes/origin/release').stdout.split('\n').filter(Boolean)[0]?.replace(/^origin\//, '');
+  const targets = longLivedBranches(model, base).map((branch) => ({
+    id: branch === 'dev' ? 'protect-dev' : 'protect-main',
+    name: branch === 'dev' ? 'git-kit-dev' : 'git-kit-main',
+    branch,
+    // In a promotion model main is named explicitly: the default branch may be dev.
+    include: [promotion || branch === 'dev' ? `refs/heads/${branch}` : '~DEFAULT_BRANCH'],
+    methods: [promotion && branch === 'main' ? 'merge' : 'squash'],
+    linear: !(promotion && branch === 'main'),
+  }));
+  if (maintenance) targets.push({ id: 'protect-release', name: 'git-kit-release', branch: existingRelease, include: ['refs/heads/release/*'], methods: ['squash'], linear: true });
+
+  for (const target of targets) {
+    const observed = forced ?? (target.branch ? observedChecks(target.branch) : []);
+    if (observed === null) { notes.push(`${target.id} not planned: cannot read merged pull requests, so required checks are unknown.`); continue; }
+
+    let queue = (flags['merge-queue'] || model === 'trunk-queue') && !(promotion && target.branch === 'main') && target.id !== 'protect-release';
+    if (queue && github.owner.type !== 'Organization') { notes.push('Merge queue is not available on a personal-account repository; skipped.'); queue = false; }
+    if (queue) {
+      const unready = observed.filter((c) => !c.flow || !/\bmerge_group\b/.test(c.flow.text)).map((c) => c.context);
+      if (!observed.length || unready.length) {
+        notes.push(`Merge queue skipped: every required check needs a workflow with the merge_group trigger (${unready.join(', ') || 'no checks found'}).`);
+        queue = false;
+      }
+    }
+
+    const current = sets.find((set) => set.name === target.name);
+    const have = protection(nwo, target.branch ?? 'release/0.0');
+    const wanted = ['deletion', 'non_fast_forward', 'pull_request', ...(target.linear ? ['required_linear_history'] : []), ...(observed.length ? ['required_status_checks'] : []), ...(queue ? ['merge_queue'] : [])];
+    const covered = target.branch ? wanted.every((type) => have.types.has(type)) : Boolean(current);
+    if (covered && !forced) continue;
+
+    let old = {};
+    if (current) {
+      const detail = ghGet(`repos/${nwo}/rulesets/${current.id}`);
+      if (!detail.ok) { notes.push(`${target.id} not planned: cannot read the existing ruleset ${target.name}.`); continue; }
+      old = detail.data;
+    }
+    const oldRule = (type) => (old.rules ?? []).find((rule) => rule.type === type);
+    const review = oldRule('pull_request')?.parameters ?? {};
+    const contexts = new Map((oldRule('required_status_checks')?.parameters.required_status_checks ?? []).map((c) => [c.context, c]));
+    for (const c of observed) if (!contexts.has(c.context)) contexts.set(c.context, { context: c.context });
+    // "Up to date before merging" stays off on main in a promotion model: dev is always behind main
+    // by the last merge commit and cannot be updated through its own squash-only rules.
+    const strict = !(promotion && target.branch === 'main') && !queue;
+
+    const rules = [
+      { type: 'deletion' },
+      { type: 'non_fast_forward' },
+      ...(target.linear ? [{ type: 'required_linear_history' }] : []),
+      // Zero approvals by default: a solo maintainer cannot approve their own pull request.
+      { type: 'pull_request', parameters: {
+        required_approving_review_count: review.required_approving_review_count ?? 0,
+        dismiss_stale_reviews_on_push: true,
+        require_code_owner_review: review.require_code_owner_review ?? false,
+        require_last_push_approval: review.require_last_push_approval ?? false,
+        required_review_thread_resolution: true,
+        allowed_merge_methods: target.methods,
+      } },
+      ...(contexts.size ? [{ type: 'required_status_checks', parameters: { strict_required_status_checks_policy: strict, do_not_enforce_on_create: true, required_status_checks: [...contexts.values()] } }] : []),
+      ...(queue ? [{ type: 'merge_queue', parameters: { check_response_timeout_minutes: 60, grouping_strategy: 'ALLGREEN', max_entries_to_build: 5, max_entries_to_merge: 5, merge_method: 'SQUASH', min_entries_to_merge: 1, min_entries_to_merge_wait_minutes: 5 } }] : []),
+    ];
+    for (const rule of old.rules ?? []) if (!rules.some((r) => r.type === rule.type)) rules.push(rule);
+
+    notes.push(contexts.size
+      ? `${target.id} requires: ${[...contexts.keys()].join(', ')}. Change the list with --checks.`
+      : `${target.id} has no required check yet: no merged pull request shows one. Run again after the first merge.`);
+    const method = target.methods[0] === 'merge' ? 'allow_merge_commit' : 'allow_squash_merge';
+    api(target.id, `protect ${target.id === 'protect-release' ? 'release/*' : target.branch}: pull requests only, no force push or deletion`,
+      current ? 'PUT' : 'POST', current ? `repos/${nwo}/rulesets/${current.id}` : `repos/${nwo}/rulesets`,
+      { name: target.name, target: 'branch', enforcement: 'active', bypass_actors: old.bypass_actors ?? [], conditions: { ref_name: { include: target.include, exclude: [] } }, rules },
+      // A ruleset that allows only a method the repository has turned off would block every merge.
+      () => (ghGet(`repos/${nwo}`).data?.[method] === false ? `the repository has ${method} off; apply merge-settings first` : null));
+  }
+}
 
 if (!github.permissions?.admin) notes.push('You do not have admin rights on this repository: only local steps are listed.');
 else {
-  if (fails('dev-branch')) {
-    const head = ghGet(`repos/${nwo}/git/ref/heads/${base}`).data?.object?.sha;
-    if (head) api('dev-branch', `create dev from ${base}`, 'POST', `repos/${nwo}/git/refs`, { ref: 'refs/heads/dev', sha: head });
-  }
-  if (['merge-methods', 'delete-head-branch', 'squash-title'].some(fails)) {
-    api('merge-settings', promotion ? 'squash into dev, merge commit from dev to main, delete merged branches' : 'squash merge only, delete merged branches', 'PATCH', `repos/${nwo}`, {
-      allow_squash_merge: true,
-      allow_merge_commit: promotion,
-      allow_rebase_merge: false,
-      // GitHub keeps a protected branch. On a private repository the ruleset may be unavailable,
-      // and automatic deletion would then remove dev after a promotion pull request.
-      delete_branch_on_merge: !(promotion && github.private),
-      squash_merge_commit_title: 'PR_TITLE',
-    });
-  }
+  const mainMissing = promotion && !ghGet(`repos/${nwo}/branches/main`).ok;
+  if (mainMissing) notes.push(`${MODELS[model].label} needs a main branch. Create or rename it first; no branch, merge or ruleset step is planned.`);
+  const devProtected = () => protection(nwo, 'dev').types.has('deletion');
 
-  // Checks that have reported on recent pull requests, as { context } entries.
-  const seen = run('gh', ['pr', 'list', '-R', nwo, '--state', 'all', '--limit', '10', '--json', 'statusCheckRollup', '--jq', '[.[].statusCheckRollup[] | select((.conclusion // .state) == "SUCCESS") | .name // .context] | unique']);
-  const observed = seen.ok ? JSON.parse(seen.stdout || '[]') : [];
-  const checks = observed.filter((name) => !/(deploy|release|preview|stale|^label$|^sync$)/i.test(name));
+  if (!mainMissing) {
+    if (fails('dev-branch')) {
+      const head = ghGet(`repos/${nwo}/git/ref/heads/main`).data?.object?.sha;
+      if (head) api('dev-branch', 'create dev from main', 'POST', `repos/${nwo}/git/refs`, { ref: 'refs/heads/dev', sha: head });
+    }
+    const keepDev = promotion && !devProtected();
+    if (['merge-methods', 'delete-head-branch', 'squash-title', 'dev-deletable'].some(fails)) {
+      api('merge-settings', promotion ? 'squash into dev, merge commit from dev to main' : 'squash merge only, delete merged branches', 'PATCH', `repos/${nwo}`, {
+        allow_squash_merge: true,
+        allow_merge_commit: Boolean(promotion),
+        allow_rebase_merge: false,
+        // Off until dev cannot be deleted, or the first promotion would delete it.
+        delete_branch_on_merge: !keepDev,
+        squash_merge_commit_title: 'PR_TITLE',
+      });
+    }
 
-  const sets = ghGet(`repos/${nwo}/rulesets`);
-  const existing = new Set((sets.data ?? []).map((set) => set.name));
-  const upsert = (id, why, name, body) => {
-    const current = (sets.data ?? []).find((set) => set.name === name);
-    api(id, why, current ? 'PUT' : 'POST', current ? `repos/${nwo}/rulesets/${current.id}` : `repos/${nwo}/rulesets`, body);
-  };
-  // strict = the branch must be up to date. Never on main in a promotion model: dev is always behind
-  // main by the last merge commit and could not be updated through its own squash-only rules.
-  const branchRules = (methods, linear, queue, strict = !queue) => [
-    { type: 'deletion' },
-    { type: 'non_fast_forward' },
-    ...(linear ? [{ type: 'required_linear_history' }] : []),
-    // Zero approvals: a solo maintainer cannot approve their own pull request.
-    { type: 'pull_request', parameters: { required_approving_review_count: 0, dismiss_stale_reviews_on_push: true, require_code_owner_review: false, require_last_push_approval: false, required_review_thread_resolution: true, allowed_merge_methods: methods } },
-    ...(checks.length ? [{ type: 'required_status_checks', parameters: { strict_required_status_checks_policy: strict, do_not_enforce_on_create: true, required_status_checks: checks.map((context) => ({ context })) } }] : []),
-    ...(queue ? [{ type: 'merge_queue', parameters: { check_response_timeout_minutes: 60, grouping_strategy: 'ALLGREEN', max_entries_to_build: 5, max_entries_to_merge: 5, merge_method: 'SQUASH', min_entries_to_merge: 1, min_entries_to_merge_wait_minutes: 5 } }] : []),
-  ];
-  const ruleset = (name, include, rules, target = 'branch') => ({ name, target, enforcement: 'active', conditions: { ref_name: { include, exclude: [] } }, rules });
-
-  let queue = false;
-  if (flags['merge-queue'] || model === 'trunk-queue') {
-    if (github.owner.type !== 'Organization') notes.push('Merge queue is not available on a personal-account repository; skipped.');
-    else if (report.checks.some((c) => c.id === 'merge-group' && c.status === 'fail')) notes.push('Merge queue skipped: add the merge_group trigger to the required workflows first.');
-    else queue = true;
+    const sets = ghGet(`repos/${nwo}/rulesets`);
+    if (!sets.ok) notes.push('Rulesets unreadable: none planned.');
+    else {
+      if (github.private) notes.push('Private repository: rulesets need GitHub Pro, Team or Enterprise. On the Free plan those steps fail.');
+      rulesetSteps(sets.data);
+      // v*.*.* and not v*, so that moving major tags such as v1 keep working.
+      if (fails('protect-tags') && !sets.data.some((set) => set.name === 'git-kit-tags')) {
+        api('protect-tags', 'release tags v1.2.3 cannot be moved or deleted', 'POST', `repos/${nwo}/rulesets`,
+          { name: 'git-kit-tags', target: 'tag', enforcement: 'active', conditions: { ref_name: { include: ['refs/tags/v*.*.*'], exclude: [] } }, rules: [{ type: 'deletion' }, { type: 'non_fast_forward' }, { type: 'update' }] });
+      }
+    }
+    if (keepDev) {
+      api('delete-head-branch', 'delete merged branches, once dev is protected', 'PATCH', `repos/${nwo}`, { delete_branch_on_merge: true },
+        () => (devProtected() ? null : 'dev is not protected, so automatic deletion would remove it'));
+    }
   }
-
-  const protection = ['protect-pull-request', 'protect-force-push', 'protect-deletion', 'linear-history', 'required-checks'].some(fails);
-  if (protection || queue) {
-    if (github.private) notes.push('Private repository: rulesets need GitHub Pro, Team or Enterprise. On the Free plan these steps fail.');
-    if (!checks.length) notes.push('No successful pull request check found yet: the ruleset is planned without required checks. Run again after the first pull request.');
-    else notes.push(`Required checks: ${checks.join(', ')}. Remove any that does not run on every pull request (path filters block merging).`);
-    if (existing.size && !existing.has('git-kit-main')) notes.push(`Existing rulesets (${[...existing].join(', ')}) stay as they are; rules add up.`);
-    upsert('protect-main', `protect ${base}: pull requests only, no force push or deletion`, 'git-kit-main', ruleset('git-kit-main', ['~DEFAULT_BRANCH'], branchRules([promotion ? 'merge' : 'squash'], !promotion, queue && !promotion, !promotion && !queue)));
-    if (promotion) upsert('protect-dev', 'protect dev: squash pull requests, linear history', 'git-kit-dev', ruleset('git-kit-dev', ['refs/heads/dev'], branchRules(['squash'], true, queue)));
-    if (MODELS[model].maintenance) upsert('protect-release', 'protect release/* maintenance branches', 'git-kit-release', ruleset('git-kit-release', ['refs/heads/release/*'], branchRules(['squash'], true, false)));
-  }
-  if (fails('protect-tags')) upsert('protect-tags', 'release tags v* cannot be moved or deleted', 'git-kit-tags', ruleset('git-kit-tags', ['refs/tags/v*'], [{ type: 'deletion' }, { type: 'non_fast_forward' }, { type: 'update' }], 'tag'));
 
   if (fails('secret-scanning') || fails('push-protection')) {
     if (github.private) notes.push('Private repository: secret scanning needs GitHub Secret Protection (paid).');
@@ -126,7 +211,7 @@ for (const step of selected) {
   if (step.body) console.log(`${' '.repeat(19)}${JSON.stringify(step.body)}`);
 }
 if (!selected.length) console.log('Nothing to change.');
-for (const note of notes) console.log(`\nnote: ${note}`);
+for (const note of new Set(notes)) console.log(`\nnote: ${note}`);
 
 if (!flags.apply) { if (selected.length) console.log(`\nDry run. To apply: --apply --confirm ${nwo}`); process.exit(0); }
 if (flags.confirm !== nwo) { console.error(`\ngithub: --apply needs --confirm ${nwo}`); process.exit(2); }
@@ -144,6 +229,8 @@ if (selected.some((step) => step.command === 'gh')) {
 
 let failed = 0;
 for (const step of selected) {
+  const held = step.guard?.();
+  if (held) { failed += 1; console.log(`held    ${step.id}: ${held}`); continue; }
   const result = run(step.command, step.args, step.body ? { input: JSON.stringify(step.body) } : {});
   if (result.ok) console.log(`done    ${step.id}`);
   else { failed += 1; console.log(`failed  ${step.id}: ${(result.stderr || result.stdout).split('\n')[0]}`); }

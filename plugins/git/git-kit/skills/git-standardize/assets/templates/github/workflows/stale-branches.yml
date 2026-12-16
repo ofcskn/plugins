@@ -18,7 +18,7 @@ jobs:
           REPO: ${{ github.repository }}
           DELETE: ${{ vars.STALE_BRANCH_DELETE }}
           DAYS: '14'
-          PREFIXES: '^(claude|codex|agent|copilot|bot)/'
+          PREFIXES: '^({{PREFIXES}})/'
         run: |
           set -eu
           cutoff=$(date -u -d "$DAYS days ago" +%Y-%m-%dT%H:%M:%SZ)

@@ -3,17 +3,18 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync, chmodSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseArgs, loadRepo, githubInfo, detectApps, detectStack, detectModel, workflows, resolveSha, run, sectorOf, MODELS, CONFIG_PATH } from './lib.mjs';
+import { parseArgs, loadRepo, githubInfo, detectApps, detectStack, detectModel, workflows, resolveSha, run, otherHooks, sectorOf, MODELS, CONFIG_PATH } from './lib.mjs';
 import { audit } from './audit.mjs';
 
 const HELP = `Usage: node fix.mjs [--write] [--dir <repo>] [--sector <id>] [--model <id>] [--app <a,b>] [--only <check,...>]
-                   [--with release-please] [--pin] [--license <key> --holder <name>] [--contact <channel>]
+                   [--with release-please,labeler] [--pin] [--license <key> --holder <name>] [--contact <channel>]
 
 Creates the missing files that audit.mjs reports with fix kind "file". Existing files are left alone.
 
   --write    write the files (default: list what would happen)
   --only     limit to these check ids
-  --with     add an optional file set: release-please
+  --with     add optional file sets: release-please, labeler. The labeler uses pull_request_target,
+             which public repositories block until an Actions policy allows it
   --pin      rewrite tag references in existing workflows to commit SHAs
   --license  GitHub licence key chosen by the owner (mit, apache-2.0, gpl-3.0, ...), with --holder
   --contact  enforcement contact for the Contributor Covenant code of conduct
@@ -30,7 +31,10 @@ const github = githubInfo(repo, flags.offline);
 const { model } = detectModel(repo, flags.model, github, flags.sector);
 const { apps } = detectApps(repo, flags.app);
 const stack = detectStack(repo);
-const base = MODELS[model].base;
+const originHead = repo.isGit ? repo.git('symbolic-ref', '--short', 'refs/remotes/origin/HEAD').stdout.replace(/^origin\//, '') : '';
+const defaultBranch = MODELS[model].promotion ? 'main' : github?.default_branch ?? (originHead || MODELS[model].base);
+const base = MODELS[model].promotion ? MODELS[model].base : defaultBranch;
+const extras = new Set(typeof flags.with === 'string' ? flags.with.split(',') : []);
 const report = audit({ ...flags, model, app: apps.join(',') });
 const failing = new Set(report.checks.filter((c) => c.status === 'fail').map((c) => c.id));
 const only = typeof flags.only === 'string' ? new Set(flags.only.split(',')) : null;
@@ -40,6 +44,9 @@ const vars = {
   APPS: apps.join('|'),
   APP: apps[0],
   BASE: base,
+  DEFAULT_BRANCH: defaultBranch,
+  // Human work branches are <app>/...: never let the cleanup match an app name.
+  PREFIXES: ['claude', 'codex', 'agent', 'copilot', 'bot'].filter((prefix) => !apps.includes(prefix)).join('|'),
   MODEL: model,
   OWNER: owner,
   REPO: repo.remote?.repo ?? apps[0],
@@ -85,20 +92,32 @@ const FILES = {
   'secret-scan': [['github/workflows/gitleaks.yml', '.github/workflows/gitleaks.yml']],
 };
 
-for (const [id, files] of Object.entries(FILES)) if (wanted(id)) for (const [from, to] of files) fromTemplate(from, to);
+for (const [id, files] of Object.entries(FILES)) {
+  if (!wanted(id)) continue;
+  const before = planned.length;
+  const stopped = blocked.length;
+  for (const [from, to] of files) fromTemplate(from, to);
+  // All files of one check or none: half of a set would make the next audit pass.
+  if (blocked.length > stopped) planned.length = before;
+}
 
 if (wanted('config')) emit(CONFIG_PATH, `${JSON.stringify({ sector: typeof flags.sector === 'string' ? flags.sector : sectorOf(model), model, apps, base }, null, 2)}\n`);
-if (wanted('commit-hook')) fromTemplate('githooks/commit-msg', '.githooks/commit-msg', 0o755);
+if (wanted('commit-hook')) {
+  const managed = otherHooks(repo);
+  if (managed && !managed.startsWith('hooks in .git')) blocked.push(`.githooks/commit-msg: add the Conventional Commits check to ${managed} instead`);
+  else fromTemplate('githooks/commit-msg', '.githooks/commit-msg', 0o755);
+}
 // GitHub does not accept an organization name as a code owner: that needs a team chosen by a person.
 if (wanted('codeowners')) {
   if (github?.owner?.type === 'User') emit('.github/CODEOWNERS', '* @{{OWNER}}\n');
   else blocked.push('.github/CODEOWNERS: name a team or user (the owner is an organization, or unknown without GitHub access)');
 }
 
-if (wanted('path-labeler')) {
+if (extras.has('labeler') && wanted('path-labeler')) {
   fromTemplate('github/workflows/labeler.yml', '.github/workflows/labeler.yml');
   const dirs = [...new Set(repo.files.filter((f) => f.includes('/') && !f.startsWith('.')).map((f) => f.split('/')[0]))].slice(0, 8);
   const areas = [['docs', ['**/*.md']], ['ci', ['.github/**']], ...dirs.filter((d) => d !== 'docs').map((d) => [d, [`${d}/**`]])];
+  blocked.push('labeler: a public repository runs it only after an Actions policy allows pull_request_target (Settings, Actions, Policies)');
   emit('.github/labeler.yml', areas.map(([name, globs]) => `'area:${name}':\n  - changed-files:\n      - any-glob-to-any-file: [${globs.map((g) => `'${g}'`).join(', ')}]\n`).join(''));
 }
 
@@ -116,7 +135,7 @@ if (wanted('dependency-updates')) {
   if (blocks.length) emit('.github/dependabot.yml', `version: 2\nupdates:\n${blocks.join('\n')}\n`);
 }
 
-if (flags.with === 'release-please') {
+if (extras.has('release-please')) {
   vars.RELEASE_TYPE = stack.ecosystems.npm?.includes('/') ? 'node' : stack.ecosystems.cargo?.includes('/') ? 'rust' : stack.ecosystems.pip?.includes('/') ? 'python' : stack.ecosystems.gomod?.includes('/') ? 'go' : 'simple';
   fromTemplate('github/workflows/release-please.yml', '.github/workflows/release-please.yml');
 }

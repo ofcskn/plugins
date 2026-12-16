@@ -33,7 +33,7 @@ Audit ids in the last column. `manual` items need the agent's judgement or the o
 |------|----------|-----|
 | Protection | Pull requests only, no force push or deletion, linear history where the model allows, required lint, typecheck and test checks | `protect-*`, `linear-history`, `required-checks`, `ci` |
 | Merging | Squash only, delete head branches, squash title from the pull request title | `merge-methods`, `delete-head-branch`, `squash-title` |
-| Automation | Title check, path labeler, CODEOWNERS, pull request template | `pr-title-check`, `path-labeler`, `codeowners` |
+| Automation | Title check, CODEOWNERS, pull request template; a path labeler is opt-in (`--with labeler`) because public repositories block its `pull_request_target` trigger until an Actions policy allows it | `pr-title-check`, `path-labeler`, `codeowners` |
 | Dependencies | Grouped Dependabot or Renovate updates, one of the two | `dependency-updates` |
 | Abandoned branches | Weekly report of old agent branches without a pull request; deletion is opt-in | `stale-branches` |
 
@@ -55,7 +55,7 @@ Publishing is manual to set up, because it uses credentials: npm with provenance
 
 | Item | Standard | Ids |
 |------|----------|-----|
-| Secrets | Push protection on GitHub, gitleaks in CI, none tracked | `secret-scanning`, `push-protection`, `secret-scan`, `tracked-secrets` |
+| Secrets | Push protection on GitHub, the gitleaks binary in CI, none tracked | `secret-scanning`, `push-protection`, `secret-scan`, `tracked-secrets` |
 | Vulnerabilities | Dependabot alerts, private reporting | `dependabot-alerts`, `private-reporting` |
 | Static analysis | CodeQL default setup or a workflow | `code-scanning` |
 | Workflows | Read-only default token, a `permissions` block in each file, actions pinned to a SHA, no pull request code under `pull_request_target` | `token-default`, `workflow-permissions`, `actions-pinned`, `pull-request-target` |

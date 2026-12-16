@@ -1,3 +1,5 @@
+# Public repositories block pull_request_target until an Actions policy allows this workflow
+# (Settings > Actions > Policies). Without that, every run ends in startup_failure.
 name: labeler
 on:
   pull_request_target:
@@ -5,6 +7,7 @@ on:
 permissions:
   contents: read
   pull-requests: write
+  issues: write # creates area labels that do not exist yet
 jobs:
   label:
     runs-on: ubuntu-latest
