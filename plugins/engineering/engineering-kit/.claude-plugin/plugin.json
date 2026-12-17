@@ -1,6 +1,6 @@
 {
   "name": "engineering-kit",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Makes coding agents follow GRASP, OOAD layering and component structure without reminders: a design contract, an architecture checker with a baseline, Claude Code hooks, and component design.",
   "author": {
     "name": "ofcskn",
