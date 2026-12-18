@@ -98,6 +98,10 @@ The skills in this plugin work together. When a step needs one, use it; if it is
 **Lint:** <clean, or the warnings you kept and why>
 ````
 
+## Example
+
+A filled example of the template above, for an invented subject, is in [references/example.md](references/example.md).
+
 ## Scripts
 
 - `scripts/mermaid-lint.mjs <file|->` checks a diagram or the Mermaid fences of a Markdown file. It reads only the file you name, writes nothing, and makes no network call. Exit code 0 means no errors, 1 means errors, 2 means usage error. Options: `--json`, `--strict` (warnings fail too), `--self-test`.
