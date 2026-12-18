@@ -48,6 +48,23 @@ States: loading · empty · error · content
 Data: <repository> → <view model or hook> → <screen>
 ```
 
+## Example
+
+```markdown
+## Components: Recipe list screen
+| Component | Job | Inputs | Events | State it owns | Reused or new |
+|-----------|-----|--------|--------|---------------|---------------|
+| RecipeListScreen | Compose sections and pick which state to show | none (reads view model) | none | none | new |
+| useRecipeList | Load, filter and expose recipes | filter text | none | list, status, filter | new |
+| SearchField | Capture the filter text | value, placeholder | onChange | none | reused |
+| RecipeCard | Show one recipe summary | title, minutes, imageUrl | onOpen, onRemove | none | new |
+| EmptyNotice | Explain an empty list and offer a next step | message, actionLabel | onAction | none | reused |
+| ErrorNotice | Show a failed load with a retry | message | onRetry | none | reused |
+
+States: loading (skeleton cards) · empty (no recipes yet, add one) · error (retry) · content
+Data: RecipeRepository → useRecipeList → RecipeListScreen
+```
+
 ## Quality checks
 
 - Every component can be described in one sentence without "and".

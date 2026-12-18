@@ -60,6 +60,16 @@ Changed rules: <rule or layer and why>
 Debt to plan: <top findings>
 ```
 
+## Example
+
+```markdown
+Design guard: sample-shop-app
+Installed: AGENTS.md (contract section), .design-kit/design-check.mjs, .design-kit/config.json, .design-kit/baseline.json
+Now: 0 error(s), 2 warning(s); 7 recorded in the baseline
+Changed rules: layers - added pattern "features/*/view" as ui, because screens live there and were not detected
+Debt to plan: ui-does-io in features/cart/view/CartScreen (fetch call in the component); file-size in features/catalog/view/CatalogScreen (410 lines)
+```
+
 ## Quality checks
 
 - A fresh violation is reported and the baseline ones are not.
