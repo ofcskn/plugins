@@ -5,7 +5,7 @@ license: MIT
 metadata:
   author: ofcskn
   group: engineering
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # OOAD design
@@ -48,6 +48,67 @@ Do the work; do not hand the procedure back as homework.
 ## Traceability
 | Use case | Types | Tests |
 ```
+
+## Example
+
+Continues the lending desk analysis (use cases Borrow a book and Return a book; terms Member, Copy, Loan).
+
+````markdown
+# Design: borrow a book
+## Interactions (one per system operation)
+```mermaid
+sequenceDiagram
+  participant Desk as LendingController
+  participant Member
+  participant Copy
+  participant Loan
+  Desk->>Member: canBorrow()
+  Member-->>Desk: true or refusal reason
+  Desk->>Copy: reserveForLoan()
+  Copy-->>Desk: ok or already on loan
+  Desk->>Loan: create(member, copy, dueDate)
+  Loan-->>Desk: loan
+```
+## Design class diagram
+```mermaid
+classDiagram
+  class LendingController {
+    +borrow(memberId, copyId) Loan
+  }
+  class Member {
+    +canBorrow() bool
+  }
+  class Copy {
+    +reserveForLoan()
+  }
+  class Loan {
+    +dueDate
+  }
+  class LoanRepository {
+    <<interface>>
+    +save(loan)
+  }
+  LendingController --> Member
+  LendingController --> Copy
+  LendingController --> LoanRepository
+  LendingController ..> Loan : creates
+  Loan --> Member
+  Loan --> Copy
+```
+## Boundaries and interfaces
+- Domain: Member, Copy, Loan. Depends on nothing else.
+- Application: LendingController. Depends on the domain and on LoanRepository.
+- Data: a LoanRepository implementation, named in the interface so storage can vary.
+## State: source of truth and life cycle
+- Loan is owned by LoanRepository; Copy availability is derived from whether it has an open loan.
+- Loan life cycle: open, then closed on return.
+## Traceability
+| Use case | Types | Tests |
+| --- | --- | --- |
+| Borrow a book (main) | LendingController, Member, Copy, Loan | loan is recorded with a due date |
+| Borrow a book (failure: unpaid fee) | Member.canBorrow | loan refused, nothing saved |
+| Borrow a book (failure: copy on loan) | Copy.reserveForLoan | loan refused, nothing saved |
+````
 
 ## Quality checks
 
