@@ -99,6 +99,10 @@ The skills in this plugin work together. When a step needs one, use it; if it is
 - `scripts/loop-check.mjs <file|->` reads a Mermaid flowchart and checks the loop: there is a cycle, every cycle can reach an exit, every route around a cycle passes a limit decision, and there are success, stall and escalation paths. Exit code 0 means no errors, 1 means errors, 2 means usage error. Options: `--json`, `--strict`, `--all` (check every flowchart, not only those marked `%% intent-loop`), `--self-test`.
 - Both scripts read only what you name, write nothing and make no network call. They check the diagram, not the real system: the dry run is what tests the contract.
 
+## Example
+
+A filled example of the template above, for an invented subject, is in [references/example.md](references/example.md).
+
 ## Quality checks
 
 - Can the done test be evaluated by something other than the agent that did the work?
