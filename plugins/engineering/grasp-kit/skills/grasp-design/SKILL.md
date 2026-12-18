@@ -5,7 +5,7 @@ license: MIT
 metadata:
   author: ofcskn
   group: engineering
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # GRASP design
@@ -58,6 +58,26 @@ Do the work; do not hand the procedure back as homework.
 Dependencies: <A → B, ...>
 Variation points: <what, behind which interface>
 Trade-offs: <choice and cost>
+```
+
+## Example
+
+Synthetic subject: a recipe-sharing app, use case "save a recipe to a collection".
+
+```markdown
+## Responsibilities: save a recipe to a collection
+| Responsibility | Owner | Pattern | Why not elsewhere | New or existing |
+|----------------|-------|---------|-------------------|-----------------|
+| Know whether a recipe is already in a collection | Collection | Information Expert | Collection holds the recipe ids; the screen would need to read them | Existing |
+| Receive the "save" tap and report success or failure | SaveRecipeViewModel | Controller | The screen must not hold rules or persistence code | New |
+| Create the membership entry for a recipe | Collection | Creator | Collection contains its entries | Existing |
+| Store and load collections | CollectionRepository | Pure Fabrication | Putting database code in Collection would lower its cohesion | New |
+| Limit free accounts to 10 collections | CollectionLimitPolicy | Polymorphism | Free and Premium differ; each plan type supplies its own limit, so no `if plan == ...` | New |
+| Send "recipe saved" analytics | AnalyticsPort | Protected Variations | The analytics vendor is likely to change; callers see only this interface | New |
+
+Dependencies: SaveRecipeScreen → SaveRecipeViewModel → Collection ← CollectionRepository
+Variation points: plan limits behind CollectionLimitPolicy; analytics vendor behind AnalyticsPort
+Trade-offs: one extra interface (AnalyticsPort) for a vendor swap that may never happen; accepted because the vendor is already under review
 ```
 
 ## Quality checks

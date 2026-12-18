@@ -5,7 +5,7 @@ license: MIT
 metadata:
   author: ofcskn
   group: engineering
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # GRASP review
@@ -56,6 +56,21 @@ Do the work; do not hand the procedure back as homework.
 |---|-------------------|-------|---------|---------------|------|--------|
 
 Not worth fixing: <finding and reason>
+```
+
+## Example
+
+Synthetic subject: a diff to a recipe-sharing app that adds saving recipes to collections.
+
+```markdown
+## GRASP review: diff "save recipe to collection"
+| # | Where (file:line) | Smell | Pattern | What it costs | Move | Effort |
+|---|-------------------|-------|---------|---------------|------|--------|
+| 1 | src/screens/SaveRecipeScreen.tsx:42 | Screen validates the plan limit and writes to the database | Controller | Changing the limit rule means editing the UI, and the rule cannot be tested without rendering | Extract a SaveRecipeViewModel that owns the rule and calls a repository | M |
+| 2 | src/recipes/shareText.ts:15 | `switch (recipe.kind)` repeated in three files | Polymorphism | Adding a "video recipe" kind needs edits in three places | One class per kind, each with its own `shareText()` | M |
+| 3 | src/analytics/track.ts:8 | Vendor SDK called directly from five modules | Protected Variations | Replacing the vendor touches every caller | Wrap the SDK behind an AnalyticsPort | S |
+
+Not worth fixing: Collection.addRecipe (src/recipes/Collection.ts:30) reads only its own ids, so Information Expert is already satisfied; a split would add types without lowering cost.
 ```
 
 ## Quality checks
