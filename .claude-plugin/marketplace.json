@@ -56,7 +56,7 @@
       "name": "ooad-kit",
       "source": "./plugins/engineering/ooad-kit",
       "description": "Object-oriented analysis and design: use cases, domain model and UML diagrams before code, then interaction and class design with tests traced to use cases.",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "author": {
         "name": "ofcskn"
       },

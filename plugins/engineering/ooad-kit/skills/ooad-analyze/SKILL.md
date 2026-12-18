@@ -5,7 +5,7 @@ license: MIT
 metadata:
   author: ofcskn
   group: engineering
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # OOAD analysis
@@ -50,6 +50,56 @@ Do the work; do not hand the procedure back as homework.
 ## Rules and states
 ## Assumptions and open questions
 ```
+
+## Example
+
+````markdown
+# Analysis: library lending desk
+## Actors and use cases
+- Member: borrow a book (success: loan recorded with a due date).
+- Member: return a book (success: copy available again, late fee recorded if overdue).
+## Use case: Borrow a book
+Main: the member presents a copy; the desk checks the member has no blocking fee and the copy is available; the system records a loan with a due date.
+Alternatives: the member borrows several copies in one visit.
+Failures: member has an unpaid fee (loan refused); copy already on loan (loan refused); catalogue unavailable (nothing recorded, desk told to retry).
+## Use case: Return a book
+Main: the desk scans the copy; the system closes the loan and marks the copy available.
+Alternatives: the copy is returned after the due date and a fee is recorded.
+Failures: copy has no open loan (return refused and reported).
+## Domain model (classDiagram)
+```mermaid
+classDiagram
+  class Member
+  class Copy
+  class Loan {
+    dueDate
+    returnedOn
+  }
+  class Fee {
+    amount
+  }
+  Member "1" --> "0..*" Loan : borrows
+  Loan "0..*" --> "1" Copy : covers
+  Member "1" --> "0..*" Fee : owes
+```
+## Glossary
+- Member: a person registered to borrow.
+- Copy: one physical item that can be on loan.
+- Loan: the record that a member holds a copy until a due date.
+## System sequences
+```mermaid
+sequenceDiagram
+  actor Member
+  participant Desk as Lending desk
+  Member->>Desk: borrow(copy)
+  Desk-->>Member: loan with due date, or refusal with reason
+```
+## Rules and states
+- A copy has at most one open loan.
+- A member with an unpaid fee cannot open a loan.
+## Assumptions and open questions
+- Assumed: the loan period is the same for every copy. Open: does the desk allow renewals?
+````
 
 ## Quality checks
 
