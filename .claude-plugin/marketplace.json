@@ -10,7 +10,7 @@
       "name": "intent-kit",
       "source": "./plugins/intent/intent-kit",
       "description": "Intent engineering skills that do the work: turn the goal behind a request into a brief, evidence, a report, a prompt, a plan, an eval, guardrails, routing, a handoff, a decision, metrics, a spec, a review or content, simulate an idea or build a loop as Mermaid diagrams, or put a hard question to a council of your own agents.",
-      "version": "1.7.1",
+      "version": "1.8.0",
       "author": { "name": "ofcskn" },
       "license": "MIT",
       "category": "intent",
