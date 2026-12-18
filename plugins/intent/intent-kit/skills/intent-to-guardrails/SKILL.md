@@ -83,6 +83,10 @@ The skills in this plugin work together. When a step needs one, use it; if it is
 - ...
 ```
 
+## Example
+
+A filled example of the guardrails template above, for an invented subject, is in [references/example.md](references/example.md).
+
 ## Quality checks
 
 - Is every irreversible or external action either gated or forbidden?

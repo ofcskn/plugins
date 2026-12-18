@@ -76,6 +76,10 @@ The skills in this plugin work together. When a step needs one, use it; if it is
 **Checked against:** must-nots ✓ · tone ✓ · limit ✓
 ```
 
+## Example
+
+A filled example of the content template above, for an invented subject, is in [references/example.md](references/example.md).
+
 ## Quality checks
 
 - Would the intended reader stop at the first line?
