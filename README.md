@@ -1,5 +1,7 @@
 # ofcskn plugins
 
+[Türkçe](README.tr.md)
+
 An open hub of portable [Agent Skills](https://agentskills.io) for **Chainabit**, **Claude Code**, **Codex** and **Antigravity (`agy`)**. Every skill starts from the goal behind a request, not from its wording.
 
 <p align="center">
